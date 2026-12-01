@@ -20,27 +20,27 @@
     "@opennextjs/cloudflare": "1.20.11",
     "@phosphor-icons/react": "^2.1.10",
     "@sala/contracts": "workspace:*",
-    "better-auth": "^1.7.7",
-    "next": "^16.4.2",
+    "better-auth": "^1.7.29",
+    "next": "^16.4.6",
     "qrcode": "^1.5.4",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0",
-    "react-zoom-pan-pinch": "^4.2.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-zoom-pan-pinch": "^4.4.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.64.0",
-    "@tailwindcss/postcss": "^4.3.3",
+    "@playwright/test": "^1.65.1",
+    "@tailwindcss/postcss": "^4.3.5",
     "@twemoji/svg": "^15.0.0",
     "@types/node": "^26.6.2",
     "@types/qrcode": "^1.5.6",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "eslint-config-next": "^16.4.2",
-    "sharp": "^0.35.4",
-    "tailwindcss": "^4.3.3",
+    "eslint-config-next": "^16.4.6",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.7.2",
     "vite": "^7.3.6",
-    "vitest": "^5.0.3",
-    "wrangler": "4.151.0"
+    "vitest": "^5.1.2",
+    "wrangler": "4.169.0"
   }
 }
