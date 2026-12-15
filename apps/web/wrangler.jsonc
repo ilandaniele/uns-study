@@ -10,6 +10,9 @@
     { "pattern": "saladeestudio.com.ar/*", "zone_name": "saladeestudio.com.ar" },
     { "pattern": "www.saladeestudio.com.ar/*", "zone_name": "saladeestudio.com.ar" }
   ],
+  // `wrangler dev` / `opennextjs-cloudflare preview` otherwise rewrite request.url to the first route's
+  // host, which trips the HTTPS upgrade in src/proxy.ts and loops locally (pentest runner).
+  "dev": { "host": "localhost:3000" },
   "observability": { "enabled": true },
   // Staging: `opennextjs-cloudflare deploy --env staging` ships Worker `uns-web-staging`.
   "env": {

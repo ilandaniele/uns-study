@@ -7,6 +7,9 @@
   "workers_dev": true,
   // Same-origin API: /api/* on the zone goes here, everything else to uns-web (see apps/web/wrangler.jsonc).
   "routes": [{ "pattern": "saladeestudio.com.ar/api/*", "zone_name": "saladeestudio.com.ar" }],
+  // `wrangler dev` otherwise rewrites request.url to the first route's host (http://saladeestudio.com.ar),
+  // which trips the HTTPS upgrade in secure-origin.ts and loops locally (pentest + load-test runners).
+  "dev": { "host": "localhost:4000" },
   "durable_objects": { "bindings": [{ "name": "APP", "class_name": "AppDO" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AppDO"] }],
   // Safety net: pings AppDO.tick() so a lost alarm is re-armed within a minute.
