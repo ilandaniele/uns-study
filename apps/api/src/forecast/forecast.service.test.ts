@@ -15,6 +15,7 @@ describe("ForecastService", () => {
   let service: ForecastService;
   let roomId: string;
   let seatId: string;
+  let seatIds: string[];
 
   async function addCheckIn(startIso: string, endIso: string) {
     await db.insert(schema.checkIns).values({
@@ -28,11 +29,27 @@ describe("ForecastService", () => {
     });
   }
 
+  /** Two-hour reports from `startIso`: the first `taken` seats occupied, the next `free` ones free. */
+  async function addReports(startIso: string, taken: number, free: number) {
+    const observedAt = new Date(startIso);
+    for (const [i, id] of seatIds.slice(0, taken + free).entries()) {
+      await db.insert(schema.seatObservations).values({
+        userId: "u1",
+        roomId,
+        seatId: id,
+        observedStatus: i < taken ? "OCCUPIED" : "FREE",
+        observedAt,
+        expiresAt: new Date(observedAt.getTime() + 2 * 3_600_000),
+      });
+    }
+  }
+
   beforeEach(async () => {
     db = freshDb();
     service = new ForecastService(db, new RoomsService(db, new RoomStateService(db)), new FixedClock(NOW));
     roomId = (await getRoom(db)).id;
-    seatId = (await getSeats(db))[0]!.id;
+    seatIds = (await getSeats(db)).map((s) => s.id);
+    seatId = seatIds[0]!;
     await insertUsers(db, ["u1"]);
   });
 
@@ -44,15 +61,17 @@ describe("ForecastService", () => {
   });
 
   it("recompute writes a row, get reads it, and the second recompute is a no-op", async () => {
-    // Monday 2026-10-12 09:00-10:00 ART: 54 of 108 seats' worth, one of four sampled Mondays.
-    for (let i = 0; i < 54; i++) await addCheckIn("2026-10-12T09:00:00-03:00", "2026-10-12T10:00:00-03:00");
+    // Two Mondays at 09:00 ART with 30 of 40 reported seats taken.
+    await addReports("2026-10-05T09:00:00-03:00", 30, 10);
+    await addReports("2026-10-12T09:00:00-03:00", 30, 10);
     expect(await service.recomputeRoom(roomId, NOW)).toBe(true);
     expect(await db.select().from(schema.roomOccupancyForecast)).toHaveLength(1);
 
     const dto = await service.get(roomId);
     expect(dto.computedAt).toBe(NOW.toISOString());
     expect(dto.sampleDays).toBe(28);
-    expect(dto.grid[0]![2]).toBe(0.13); // 0.5 averaged over 4 Mondays = 0.125
+    expect(dto.grid[0]![2]).toBe(0.75);
+    expect(dto.grid[0]![4]).toBeNull(); // 11 h: the reports expired
   });
 
   it("skips the write when nothing changed", async () => {
@@ -65,10 +84,11 @@ describe("ForecastService", () => {
   });
 
   it("excludes the current day", async () => {
-    await addCheckIn("2026-10-14T09:00:00-03:00", "2026-10-14T11:00:00-03:00");
+    await addReports("2026-10-07T09:00:00-03:00", 30, 10);
+    await addReports("2026-10-14T09:00:00-03:00", 30, 10);
     await service.recomputeRoom(roomId, NOW);
     const dto = await service.get(roomId);
-    expect(dto.grid[2]!.every((v) => v === 0)).toBe(true); // Wednesday: samples exist, none count
+    expect(dto.grid[2]!.every((v) => v === null)).toBe(true); // only one full Wednesday: not enough
   });
 
   it("returns false without throwing when the table is missing", async () => {

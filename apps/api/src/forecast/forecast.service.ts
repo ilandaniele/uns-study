@@ -7,7 +7,7 @@ import { isMissingSchemaError, orDefault } from "../common/sqlite-errors.js";
 import type { Clock } from "../platform/clock.js";
 import type { RoomsService } from "../rooms/rooms.service.js";
 import { addDays } from "../study-history/streak.js";
-import { buildForecastGrid, emptyForecastGrid, FORECAST_SLOTS, type ForecastCheckIn } from "./forecast-grid.js";
+import { buildForecastGrid, emptyForecastGrid, FORECAST_SLOTS, type ForecastCheckIn, type ForecastObservation } from "./forecast-grid.js";
 
 /** The forecast looks at the 28 full local days before today. */
 export const FORECAST_LOOKBACK_DAYS = 28;
@@ -62,21 +62,34 @@ export class ForecastService {
     const rangeEnd = fromZonedTime(`${today}T00:00:00`, tz);
 
     const rows = this.db
-      .select({ startedAt: schema.checkIns.startedAt, endedAt: schema.checkIns.endedAt, expiresAt: schema.checkIns.expiresAt, status: schema.checkIns.status })
+      .select({ seatId: schema.checkIns.seatId, startedAt: schema.checkIns.startedAt, endedAt: schema.checkIns.endedAt, expiresAt: schema.checkIns.expiresAt, status: schema.checkIns.status })
       .from(schema.checkIns)
       .where(and(eq(schema.checkIns.roomId, roomId), gte(schema.checkIns.startedAt, rangeStart), lt(schema.checkIns.startedAt, rangeEnd)))
       .all();
     const checkIns: ForecastCheckIn[] = rows.map((r) => {
       const end = r.endedAt ?? (r.status === "ACTIVE" ? now : r.expiresAt);
-      return { startedAt: new Date(r.startedAt), endAt: new Date(Math.min(new Date(end).getTime(), rangeEnd.getTime())) };
+      return { seatId: r.seatId, startedAt: new Date(r.startedAt), endAt: new Date(Math.min(new Date(end).getTime(), rangeEnd.getTime())) };
     });
-    const seatCount = this.db
+    const observations: ForecastObservation[] = this.db
+      .select({
+        seatId: schema.seatObservations.seatId,
+        userId: schema.seatObservations.userId,
+        status: schema.seatObservations.observedStatus,
+        weight: schema.seatObservations.confidenceWeight,
+        observedAt: schema.seatObservations.observedAt,
+        expiresAt: schema.seatObservations.expiresAt,
+      })
+      .from(schema.seatObservations)
+      .where(and(eq(schema.seatObservations.roomId, roomId), gte(schema.seatObservations.observedAt, rangeStart), lt(schema.seatObservations.observedAt, rangeEnd)))
+      .all();
+    const seatIds = this.db
       .select({ id: schema.seats.id })
       .from(schema.seats)
       .where(and(eq(schema.seats.roomId, roomId), eq(schema.seats.active, true)))
-      .all().length;
+      .all()
+      .map((seat) => seat.id);
     const localDays = Array.from({ length: FORECAST_LOOKBACK_DAYS }, (_, i) => addDays(firstDay, i));
-    const serialized = JSON.stringify(buildForecastGrid(checkIns, seatCount, localDays, tz));
+    const serialized = JSON.stringify(buildForecastGrid(checkIns, observations, seatIds, localDays, tz));
 
     try {
       const [current] = this.db.select({ data: schema.roomOccupancyForecast.data }).from(schema.roomOccupancyForecast).where(eq(schema.roomOccupancyForecast.roomId, roomId)).limit(1).all();

@@ -42,7 +42,7 @@ export interface StudyHistoryDto {
 export const FORECAST_START_HOUR = 7;
 /** Inclusive: 17 slots. */
 export const FORECAST_END_HOUR = 23;
-/** `grid[weekday 0 = Mon][hour - 7]`: occupancy ratio 0..1 with 2 decimals; null = no sample. */
+/** `grid[weekday 0 = Mon][hour - 7]`: taken share 0..1 of the seats with a known state, 2 decimals; null = not enough data. */
 export interface ForecastData {
   sampleDays: number;
   grid: (number | null)[][];

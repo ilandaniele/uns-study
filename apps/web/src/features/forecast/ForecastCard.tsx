@@ -15,7 +15,7 @@ export interface ForecastCardProps {
   roomSlug: string;
 }
 
-/** Pro: expected occupancy for today by hour, from the last four weeks of check-ins. Free users get a teaser. */
+/** Pro: expected occupancy for today by hour, from the last four weeks of check-ins and seat reports. Free users get a teaser. */
 export function ForecastCard({ roomSlug }: ForecastCardProps) {
   const { lock } = usePro();
   const [dto, setDto] = useState<RoomForecastDto | null>(null);
@@ -63,6 +63,14 @@ export function ForecastCard({ roomSlug }: ForecastCardProps) {
   const now = artNow(new Date());
   const slots = todaySlots(dto, now);
   const line = headline(dto, now);
+  if (slots.every((slot) => slot.ratio === null)) {
+    return (
+      <section aria-label="Pronóstico de ocupación" className="flex flex-col gap-1 rounded-lg border border-app bg-surface p-3">
+        <p className="text-sm font-semibold text-main">Sin datos suficientes para hoy</p>
+        <p className="text-xs text-muted">Hubo pocos reportes este día de la semana en las últimas 4 semanas. Mirá el mapa para ver los lugares informados ahora.</p>
+      </section>
+    );
+  }
   return (
     <section aria-label="Pronóstico de ocupación" className="flex flex-col gap-2 rounded-lg border border-app bg-surface p-3">
       <p className="text-sm font-semibold text-main">{line ?? "Pronóstico de hoy"}</p>
@@ -80,7 +88,7 @@ export function ForecastCard({ roomSlug }: ForecastCardProps) {
         <span>{dto.startHour} h</span>
         <span>{dto.endHour} h</span>
       </div>
-      <p className="text-xs text-muted">Estimado con los check-ins de las últimas 4 semanas.</p>
+      <p className="text-xs text-muted">Estimado con los lugares reportados en las últimas 4 semanas. Las barras tenues son horas sin datos suficientes.</p>
     </section>
   );
 }
