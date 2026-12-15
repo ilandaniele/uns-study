@@ -8,7 +8,7 @@ test("a visitor can read the room information and navigate the guide without Jav
   await expect(page.getByRole("heading", { name: "Sala de Estudio · Bahía Blanca", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "información de la sala y las guías", exact: true }).click();
 
-  const info = page.getByRole("region", { name: "Estudiar en la sala de Alem, Bahía Blanca" });
+  const info = page.getByRole("region", { name: "Estudiar en la sala de lectura de Alem, Bahía Blanca" });
   await expect(info).toBeVisible();
   await expect(info.getByRole("heading", { name: "Antes de salir", exact: true })).toBeVisible();
   await info.getByRole("link", { name: /Prepará tu visita/ }).click();

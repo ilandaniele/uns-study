@@ -7,7 +7,7 @@ import { ROOM_HOURS_COPY } from "@/features/help/room-hours-copy";
 
 export const metadata: Metadata = {
   title: "Sala de estudio UNS Alem: lugares libres en vivo",
-  description: "Consultá los lugares reportados en la sala Manuel Gil de Alem 1253, Bahía Blanca. Mapa colaborativo sin reservas, información para tu visita y guías de estudio.",
+  description: "Consultá los lugares reportados en la sala de lectura Manuel Gil de la UNS, Alem 1253, Bahía Blanca. Mapa colaborativo sin reservas, información para tu visita y guías de estudio.",
   alternates: { canonical: "/" },
 };
 
@@ -37,7 +37,7 @@ function AboutSection() {
       <div className="space-y-6 border-t border-app pt-7">
         <div className="max-w-3xl space-y-3">
           <p className="t-label text-primary">Para tu próxima visita</p>
-          <h2 id="about-heading" className="text-2xl font-bold tracking-tight text-main">Estudiar en la sala de Alem, Bahía Blanca</h2>
+          <h2 id="about-heading" className="text-2xl font-bold tracking-tight text-main">Estudiar en la sala de lectura de Alem, Bahía Blanca</h2>
           <p>Este mapa representa la sala de lectura Manuel Gil, en avenida Alem 1253. Podés consultar los reportes de disponibilidad sin registrarte. Quienes están en la sala ayudan a mantenerlos al día; no son datos de sensores ni una reserva de lugar.</p>
           <Link href="/guias/visitar-la-sala-de-estudio-uns" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">Prepará tu visita: ubicación, horarios y ejemplos del mapa →</Link>
         </div>
