@@ -6,7 +6,7 @@ import { RoomExperience } from "@/features/simple-room/RoomExperience";
 import { ROOM_HOURS_COPY } from "@/features/help/room-hours-copy";
 
 export const metadata: Metadata = {
-  title: "Sala",
+  title: "Sala de estudio UNS Alem: lugares libres en vivo",
   description: "Consultá los lugares reportados en la sala Manuel Gil de Alem 1253, Bahía Blanca. Mapa colaborativo sin reservas, información para tu visita y guías de estudio.",
   alternates: { canonical: "/" },
 };
