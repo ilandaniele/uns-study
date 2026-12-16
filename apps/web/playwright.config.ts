@@ -31,7 +31,9 @@ export default defineConfig({
   webServer: [
     {
       command:
-        "pnpm --filter @sala/api exec wrangler dev --port 4000 --persist-to .wrangler/e2e --var E2E_TEST_HOOKS:1 --var PRESENCE_DEV_BYPASS:1 --var NODE_ENV:development",
+        "pnpm --filter @sala/api exec wrangler dev --port 4000 --persist-to .wrangler/e2e --var E2E_TEST_HOOKS:1 --var PRESENCE_DEV_BYPASS:1 --var NODE_ENV:development" +
+        // Without a local .dev.vars (CI) these would be the production addresses of wrangler.jsonc.
+        " --var WEB_ORIGINS:http://localhost:3000 --var BETTER_AUTH_URL:http://localhost:3000 --var PUBLIC_WEB_URL:http://localhost:3000",
       url: "http://localhost:4000/api/v1/rooms",
       reuseExistingServer: true,
       timeout: 120_000,
