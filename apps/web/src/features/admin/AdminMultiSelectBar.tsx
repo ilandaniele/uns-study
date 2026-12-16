@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { XIcon, ChecksIcon, EraserIcon, CaretDownIcon } from "@phosphor-icons/react/dist/ssr";
 import { apiFetch, ApiRequestError } from "@/lib/api";
 import { markSeatsToastMessage, selectionLabel, type MarkSeatsStatus } from "./mark-seats";
@@ -23,6 +23,15 @@ export function AdminMultiSelectBar({ roomSlug, seatIds, selectedLabels, onRemov
   const busy = useRef(false);
   const [showSelected, setShowSelected] = useState(false);
   const selectionId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  // On desktop the map stays in view while the right column scrolls, so this can open off screen.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !window.matchMedia("(min-width: 1024px)").matches) return;
+    root.style.scrollMarginTop = `${Math.ceil(document.querySelector("header")?.getBoundingClientRect().height ?? 0) + 16}px`;
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    root.scrollIntoView({ block: "nearest", behavior: smooth ? "smooth" : "auto" });
+  }, []);
   const count = seatIds.size;
 
   async function mark(status: MarkSeatsStatus) {
@@ -45,7 +54,7 @@ export function AdminMultiSelectBar({ roomSlug, seatIds, selectedLabels, onRemov
     }
   }
 
-  return <div role="region" aria-label="Selección de varios lugares" className="rounded-2xl border border-primary/40 bg-surface p-3 shadow-sm">
+  return <div ref={rootRef} role="region" aria-label="Selección de varios lugares" className="scroll-mb-4 rounded-2xl border border-primary/40 bg-surface p-3 shadow-sm">
     <div className="flex items-center justify-between gap-2">
       <button type="button" onClick={() => setShowSelected(value => !value)} disabled={!count} aria-expanded={showSelected && !!count} aria-controls={showSelected && count ? selectionId : undefined} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left text-sm font-semibold"><ChecksIcon size={20} className="shrink-0 text-primary" aria-hidden="true"/><span aria-live="polite">{selectionLabel(count)}</span>{count ? <CaretDownIcon size={14} className={showSelected ? "shrink-0 rotate-180" : "shrink-0"} aria-hidden="true"/> : null}</button>
       {count ? <button type="button" aria-label="Desmarcar selección" title="Desmarcar selección" onClick={() => { onClear(); setShowSelected(false); }} disabled={pending} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-app disabled:opacity-50"><EraserIcon size={18} aria-hidden="true"/></button> : null}
