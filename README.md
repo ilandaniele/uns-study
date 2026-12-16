@@ -117,8 +117,8 @@ For local testing away from the room, set `PRESENCE_DEV_BYPASS=true` (refused wh
 `apps/web/e2e` has a Playwright suite covering the first vertical slice (anonymous map, check-in,
 realtime propagation, observations, geolocation errors) plus the social features built on top of
 it (profile privacy, chat realtime + blocking, DMs, reporting without a photo, the PWA manifest).
-It expects the API (`wrangler dev` on port 4000, with `PRESENCE_DEV_BYPASS=true`) and the web app (port 3000) to
-already be running — `pnpm dev` in one terminal, then in another:
+It runs on every pull request (job "End-to-end (Playwright)" in `.github/workflows/ci.yml`). Playwright starts
+the API (port 4000) and the web app (port 3000), or reuses them if they are already running. Locally:
 
 ```bash
 pnpm --filter @sala/web exec playwright install chromium   # once, to fetch the browser
