@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { API_URL, IN_GEOFENCE_LOCATION, ROOM_SLUG, checkoutCurrent, seatLocator, signUpNewUser } from "./helpers";
+import { API_URL, IN_GEOFENCE_LOCATION, ROOM_SLUG, checkInOnOpenSeat, checkoutCurrent, seatLocator, signUpNewUser } from "./helpers";
 
 // Seat reserved for this spec (distinct from other spec files to avoid cross-test collisions).
 const SEAT = { table: "7", seatNumber: 1 };
@@ -29,7 +29,7 @@ test("profile identity + privacy: hidden (alias) by default, then visible by nam
 
     await pageA.goto(`/sala/${ROOM_SLUG}`);
     await seatLocator(pageA, SEAT.table, SEAT.seatNumber).click();
-    await pageA.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(pageA);
     await expect(pageA.getByRole("button", { name: "Me voy" })).toBeVisible();
 
     await pageB.reload();

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { HOUSE_INTERSTITIAL_ENABLED } from "../src/features/ads/ad-config";
 
 // A brand-new visitor: nothing in storage, so the guide opens on its own and no ad is snoozed.
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -13,6 +14,8 @@ test("a first-time visitor gets the guide first and the app-open ad once the gui
 
   await guide.getByRole("button", { name: "Entendido" }).click();
   await expect(guide).toHaveCount(0);
-  await expect(ad).toBeVisible();
-  await expect(page.getByRole("timer")).toBeVisible();
+  if (HOUSE_INTERSTITIAL_ENABLED) {
+    await expect(ad).toBeVisible();
+    await expect(page.getByRole("timer")).toBeVisible();
+  }
 });

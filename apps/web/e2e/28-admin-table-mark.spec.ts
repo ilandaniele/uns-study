@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { getMyUserId, ROOM_SLUG, seatLocator, signUpNewUser } from "./helpers";
+import { ROOM_SLUG, seatLocator, signUpNewUser } from "./helpers";
 
 const tableButtons = 'g[data-table-mark]';
 
@@ -13,9 +13,6 @@ for (const viewport of [{ name: "desktop", width: 1280, height: 900 }, { name: "
   test(`an admin marks whole tables from their middle (${viewport.name})`, async ({ context, page }) => {
     await page.setViewportSize(viewport);
     await signUpNewUser(context);
-    // Already asked about showing the name, so that dialog does not cover the map.
-    const userId = await getMyUserId(context);
-    await page.addInitScript((id) => localStorage.setItem(`sala:identity-prompt-seen:v1:${id}`, "1"), userId);
     // No admin account in the test database: only the role shown to the web app is simulated here. The
     // server side of mark-seats is covered by admin-bulk-marks.http.test.ts.
     await page.route("**/api/v1/me", async (route) => {

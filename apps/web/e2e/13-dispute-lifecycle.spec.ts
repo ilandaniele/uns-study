@@ -1,10 +1,13 @@
-import { expect, test } from "@playwright/test";
-import { IN_GEOFENCE_LOCATION, ROOM_SLUG, checkoutCurrent, seatLocator, signUpNewUser } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import { IN_GEOFENCE_LOCATION, ROOM_SLUG, checkInOnOpenSeat, checkoutCurrent, seatLocator, signUpNewUser } from "./helpers";
 
 // Seats reserved for this spec (distinct from other spec files to avoid cross-test collisions).
 const SEAT_CLAIM = { table: "6", seatNumber: 1 }; // A's seat, challenged by B (CLAIM)
 const SEAT_VOTER = { table: "6", seatNumber: 4 }; // C's own seat, needed to be eligible to vote
 const SEAT_SAVED = { table: "6", seatNumber: 2 }; // D's seat, challenged by B (SAVED)
+
+/** The vote options under "Se decide en…"; the seat's own report chips use the same labels. */
+const voteButtons = (page: Page) => page.getByText(/^Se decide en/).locator("xpath=..").getByRole("button");
 
 test("CLAIM dispute: incumbent 'Me fui' frees the seat, opener wins and can check in; voting requires a check-in", async ({ browser }) => {
   const contextA = await browser.newContext({ permissions: ["geolocation"], geolocation: IN_GEOFENCE_LOCATION });
@@ -20,7 +23,7 @@ test("CLAIM dispute: incumbent 'Me fui' frees the seat, opener wins and can chec
     const pageA = await contextA.newPage();
     await pageA.goto(`/sala/${ROOM_SLUG}`);
     await seatLocator(pageA, SEAT_CLAIM.table, SEAT_CLAIM.seatNumber).click();
-    await pageA.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(pageA);
     await expect(pageA.getByRole("button", { name: "Me voy" })).toBeVisible();
 
     // B opens a CLAIM ("Me senté acá") on A's seat.
@@ -31,7 +34,7 @@ test("CLAIM dispute: incumbent 'Me fui' frees the seat, opener wins and can chec
     await seatOnB.click();
     await pageB.getByRole("button", { name: "Me senté acá" }).click();
     await expect(pageB.getByText(/Se decide en \d+:\d\d/)).toBeVisible({ timeout: 10_000 });
-    await expect(pageB.getByText("Abriste esta votación.")).toBeVisible();
+    await expect(pageB.getByText("Abriste esta votación. Si nadie vota antes de que termine, ganás vos.")).toBeVisible();
     await expect(seatOnB).toHaveAttribute("aria-label", /en votación/, { timeout: 10_000 });
 
     // C, without any check-in of their own, can see the dispute but can't vote yet.
@@ -41,17 +44,16 @@ test("CLAIM dispute: incumbent 'Me fui' frees the seat, opener wins and can chec
     await expect(seatOnC).toHaveAttribute("aria-label", /en votación/, { timeout: 10_000 });
     await seatOnC.click();
     await expect(pageC.getByText("Marcá tu lugar para votar.")).toBeVisible();
-    await expect(pageC.getByRole("button", { name: "Está ahí" })).toHaveCount(0);
-    await expect(pageC.getByRole("button", { name: "No está" })).toHaveCount(0);
+    await expect(voteButtons(pageC)).toHaveCount(0);
 
     // C marks their own seat, then can vote.
     await seatLocator(pageC, SEAT_VOTER.table, SEAT_VOTER.seatNumber).click();
-    await pageC.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(pageC);
     await expect(pageC.getByRole("button", { name: "Me voy" })).toBeVisible();
     await seatOnC.click();
-    await expect(pageC.getByRole("button", { name: "No está" })).toBeVisible();
-    await pageC.getByRole("button", { name: "No está" }).click();
-    await expect(pageC.getByText("Votaste: No está")).toBeVisible({ timeout: 10_000 });
+    await expect(voteButtons(pageC)).toHaveText(["Está ocupado", "Está libre", "Está guardado"]);
+    await voteButtons(pageC).filter({ hasText: "Está libre" }).click();
+    await expect(pageC.getByText("Votaste: Está libre")).toBeVisible({ timeout: 10_000 });
 
     // A is challenged in realtime and answers "Me fui".
     await expect(pageA.getByText(/¿Seguís ahí\?/)).toBeVisible({ timeout: 10_000 });
@@ -88,7 +90,7 @@ test("SAVED dispute: 'Se fue hace más de 30 min' opens a vote on an occupied se
     const pageD = await contextD.newPage();
     await pageD.goto(`/sala/${ROOM_SLUG}`);
     await seatLocator(pageD, SEAT_SAVED.table, SEAT_SAVED.seatNumber).click();
-    await pageD.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(pageD);
     await expect(pageD.getByRole("button", { name: "Me voy" })).toBeVisible();
 
     const pageE = await contextE.newPage();

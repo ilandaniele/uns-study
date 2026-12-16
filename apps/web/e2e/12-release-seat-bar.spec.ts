@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { IN_GEOFENCE_LOCATION, ROOM_SLUG, checkoutCurrent, seatLocator, signUpNewUser } from "./helpers";
+import { IN_GEOFENCE_LOCATION, ROOM_SLUG, checkInOnOpenSeat, checkoutCurrent, seatLocator, signUpNewUser } from "./helpers";
 
 // Seat reserved for this spec (distinct from other spec files to avoid cross-test collisions).
 const SEAT = { table: "5", seatNumber: 1 };
@@ -17,7 +17,7 @@ test("'Me voy' bar: visible with an active check-in, releases the seat for other
     await expect(pageA.getByRole("button", { name: "Me voy" })).toHaveCount(0);
 
     await seatLocator(pageA, SEAT.table, SEAT.seatNumber).click();
-    await pageA.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(pageA);
     await expect(pageA.getByRole("button", { name: "Me voy" })).toBeVisible();
 
     // The always-visible bar appears once checked in, even with the seat detail closed.
@@ -42,7 +42,7 @@ test("'Me voy' bar: visible with an active check-in, releases the seat for other
     await signUpNewUser(contextB);
     await pageB.reload();
     await seatOnB.click();
-    await pageB.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(pageB);
     await expect(pageB.getByRole("button", { name: "Me voy" })).toBeVisible();
   } finally {
     await checkoutCurrent(contextA);

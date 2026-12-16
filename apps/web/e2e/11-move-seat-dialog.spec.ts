@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { IN_GEOFENCE_LOCATION, ROOM_SLUG, checkoutCurrent, seatLocator, signUpNewUser } from "./helpers";
+import { IN_GEOFENCE_LOCATION, ROOM_SLUG, checkInOnOpenSeat, checkoutCurrent, seatLocator, signUpNewUser } from "./helpers";
 
 // Seats reserved for this spec (distinct from other spec files to avoid cross-test collisions).
 const SEAT_OLD = { table: "4", seatNumber: 5 };
@@ -15,7 +15,7 @@ test("move-seat dialog: cancel keeps the old seat, confirming frees it and occup
     const pageA = await contextA.newPage();
     await pageA.goto(`/sala/${ROOM_SLUG}`);
     await seatLocator(pageA, SEAT_OLD.table, SEAT_OLD.seatNumber).click();
-    await pageA.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(pageA);
     await expect(pageA.getByRole("button", { name: "Me voy" })).toBeVisible();
 
     const pageB = await contextB.newPage();
@@ -26,7 +26,7 @@ test("move-seat dialog: cancel keeps the old seat, confirming frees it and occup
 
     // A taps the new seat and cancels the move: nothing changes.
     await seatLocator(pageA, SEAT_NEW.table, SEAT_NEW.seatNumber).click();
-    await pageA.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(pageA);
     await expect(pageA.getByRole("dialog", { name: "Ya tenés otro lugar marcado" })).toBeVisible();
     await pageA.getByRole("button", { name: "Cancelar" }).click();
     await expect(pageA.getByRole("dialog", { name: "Ya tenés otro lugar marcado" })).toBeHidden();
@@ -36,7 +36,7 @@ test("move-seat dialog: cancel keeps the old seat, confirming frees it and occup
     await expect(seatNewOnB).not.toHaveAttribute("aria-label", /ocupado/);
 
     // The new seat is still selected (cancel only closes the dialog) — confirm the move this time.
-    await pageA.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(pageA);
     await expect(pageA.getByRole("dialog", { name: "Ya tenés otro lugar marcado" })).toBeVisible();
     await pageA.getByRole("button", { name: "Sí, cambiarme de lugar" }).click();
     await expect(pageA.getByRole("button", { name: "Me voy" })).toBeVisible();

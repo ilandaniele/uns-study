@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { HOUSE_INTERSTITIAL_ENABLED } from "../src/features/ads/ad-config";
 
 // A returning visitor (seen before, no ad snooze) so the app-open house ad shows on the first load.
 test.use({
@@ -17,6 +18,7 @@ test.use({
 });
 
 test("following the app-open ad's CTA and going back brings the ad back with its countdown", async ({ page }) => {
+  test.skip(!HOUSE_INTERSTITIAL_ENABLED, "the house interstitial is turned off in ad-config.ts");
   test.setTimeout(60_000);
   // Locally there is no Mercado Pago token, so the ad would promote the home-screen install instead
   // of the subscription; flag subscriptions on so the ad carries its CTA.

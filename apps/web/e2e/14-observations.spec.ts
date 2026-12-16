@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { IN_GEOFENCE_LOCATION, ROOM_SLUG, checkoutCurrent, seatLocator, signUpNewUser } from "./helpers";
+import { IN_GEOFENCE_LOCATION, ROOM_SLUG, checkInOnOpenSeat, checkoutCurrent, seatLocator, signUpNewUser } from "./helpers";
 
 // Seats reserved for this spec (distinct from other spec files to avoid cross-test collisions).
 // The FREE and OCCUPIED marks below use *different* seats (rather than toggling one seat back and
@@ -40,7 +40,7 @@ test("observations change seat state for other viewers, aren't offered on your o
 
     // B checks in on their own seat: marking it free/occupied isn't offered for your own seat.
     await seatLocator(pageB, SEAT_OWN.table, SEAT_OWN.seatNumber).click();
-    await pageB.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(pageB);
     await expect(pageB.getByRole("button", { name: "Me voy" })).toBeVisible();
     await expect(pageB.getByRole("button", { name: "Está libre" })).toHaveCount(0);
     await expect(pageB.getByRole("button", { name: "Está ocupado" })).toHaveCount(0);

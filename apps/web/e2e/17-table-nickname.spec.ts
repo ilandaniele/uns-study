@@ -1,5 +1,5 @@
 import { type APIRequestContext, expect, test } from "@playwright/test";
-import { API_URL, IN_GEOFENCE_LOCATION, ROOM_SLUG, checkoutCurrent, seatLocator, signUpNewUser } from "./helpers";
+import { API_URL, IN_GEOFENCE_LOCATION, ROOM_SLUG, checkInOnOpenSeat, checkoutCurrent, seatLocator, signUpNewUser } from "./helpers";
 
 // A table's nickname, once locked in by 5+ votes, can only be replaced by a *strictly* higher vote
 // count (a tie favors the incumbent — see `recomputeNickname`). So the spec picks, at run time, a main
@@ -38,7 +38,7 @@ test("table nickname: eligibility gate, then 5 votes promote a proposal to the m
     const proposerCheckIn = proposerPage.waitForResponse(
       (res) => res.url().endsWith("/api/v1/checkins") && res.request().method() === "POST" && res.ok(),
     );
-    await proposerPage.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(proposerPage);
     await proposerCheckIn;
     await expect(proposerPage.getByRole("button", { name: "Me voy" })).toBeVisible();
 
@@ -61,7 +61,7 @@ test("table nickname: eligibility gate, then 5 votes promote a proposal to the m
       // The UI updates optimistically, so wait for the server to actually store the check-in
       // (voting eligibility is checked against the database).
       const checkInSaved = page.waitForResponse((res) => res.url().endsWith("/api/v1/checkins") && res.request().method() === "POST" && res.ok());
-      await page.getByRole("button", { name: "Estoy acá" }).click();
+      await checkInOnOpenSeat(page);
       await checkInSaved;
       await expect(page.getByRole("button", { name: "Me voy" })).toBeVisible();
 

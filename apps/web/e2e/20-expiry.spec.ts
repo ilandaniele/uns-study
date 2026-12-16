@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { API_URL, IN_GEOFENCE_LOCATION, ROOM_SLUG, checkoutCurrent, getMyUserId, seatLocator, signUpNewUser } from "./helpers";
+import { API_URL, IN_GEOFENCE_LOCATION, ROOM_SLUG, checkInOnOpenSeat, checkoutCurrent, getMyUserId, seatLocator, signUpNewUser } from "./helpers";
 
 // Seat reserved for this spec (distinct from other spec files to avoid cross-test collisions).
 const SEAT = { table: "9", seatNumber: 1 };
@@ -16,7 +16,7 @@ test("an expired check-in returns the seat to its derived (no data) state, live 
     await pageB.goto(`/sala/${ROOM_SLUG}`);
 
     await seatLocator(pageA, SEAT.table, SEAT.seatNumber).click();
-    await pageA.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(pageA);
     await expect(pageA.getByRole("button", { name: "Me voy" })).toBeVisible();
 
     const seatOnB = seatLocator(pageB, SEAT.table, SEAT.seatNumber);

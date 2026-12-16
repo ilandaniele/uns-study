@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ROOM_SLUG, seatLocator, signUpNewUser } from "./helpers";
+import { ROOM_SLUG, checkInOnOpenSeat, seatLocator, signUpNewUser } from "./helpers";
 
 // Seat reserved for this spec (distinct from other spec files to avoid cross-test collisions).
 const SEAT = { table: "3", seatNumber: 1 };
@@ -15,7 +15,7 @@ test("checking in without geolocation permission shows the location-needed messa
 
     const seat = seatLocator(page, SEAT.table, SEAT.seatNumber);
     await seat.click();
-    await page.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(page);
 
     await expect(
       page.getByText("Necesitamos tu ubicación sólo para comprobar que estás cerca de la sala."),
