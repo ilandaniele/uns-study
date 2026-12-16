@@ -74,6 +74,14 @@ jobs:
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
           NEXT_PUBLIC_GA_ID: ${{ vars.NEXT_PUBLIC_GA_ID }}
           NEXT_PUBLIC_APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL }}
+      # Open tabs and HTML served during the switch still ask for the previous build's CSS and JS.
+      # Cache keys are immutable: each run saves its own entry and restores the most recent one.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .static-history
+          key: web-static-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: web-static-
+      - run: node apps/web/scripts/keep-previous-assets.mjs apps/web/.open-next/assets/_next/static .static-history
       - run: pnpm --filter @sala/web exec opennextjs-cloudflare deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
