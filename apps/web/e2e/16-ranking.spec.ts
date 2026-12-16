@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { API_URL, IN_GEOFENCE_LOCATION, ROOM_SLUG, checkoutCurrent, seatLocator, signUpNewUser } from "./helpers";
+import { API_URL, IN_GEOFENCE_LOCATION, ROOM_SLUG, checkInOnOpenSeat, checkoutCurrent, seatLocator, signUpNewUser } from "./helpers";
 
 // Seat reserved for this spec (distinct from other spec files to avoid cross-test collisions).
 const SEAT = { table: "11", seatNumber: 1 };
@@ -19,7 +19,7 @@ test("ranking page loads, period/category switches work", async ({ page }) => {
   await expect(page.getByRole("radio", { name: "Colaboración", checked: true })).toBeVisible();
 });
 
-test("a hidden user's ranking row shows their alias with no profile link", async ({ browser }) => {
+test("a hidden user's ranking row shows their alias and never links to their profile", async ({ browser }) => {
   const context = await browser.newContext({ permissions: ["geolocation"], geolocation: IN_GEOFENCE_LOCATION });
 
   try {
@@ -29,7 +29,7 @@ test("a hidden user's ranking row shows their alias with no profile link", async
     const page = await context.newPage();
     await page.goto(`/sala/${ROOM_SLUG}`);
     await seatLocator(page, SEAT.table, SEAT.seatNumber).click();
-    await page.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(page);
     await expect(page.getByRole("button", { name: "Me voy" })).toBeVisible();
     await checkoutCurrent(context);
 
@@ -47,7 +47,8 @@ test("a hidden user's ranking row shows their alias with no profile link", async
     // same element.
     const aliasText = page.getByText(alias!);
     await expect(aliasText).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator(`a:has-text("${alias}")`)).toHaveCount(0);
+    // It may link to the page about that alias, which says nothing about the account.
+    await expect(page.locator(`a:has-text("${alias}"):not([href^="/alias/"])`)).toHaveCount(0);
   } finally {
     await checkoutCurrent(context);
     await context.close();

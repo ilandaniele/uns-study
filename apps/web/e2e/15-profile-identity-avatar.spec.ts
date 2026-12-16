@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
-import { API_URL, IN_GEOFENCE_LOCATION, ROOM_SLUG, checkoutCurrent, getMyUserId, seatLocator, signUpNewUser } from "./helpers";
+import { API_URL, IN_GEOFENCE_LOCATION, ROOM_SLUG, checkInOnOpenSeat, checkoutCurrent, getMyUserId, seatLocator, signUpNewUser } from "./helpers";
 
 // Seat reserved for this spec (distinct from other spec files to avoid cross-test collisions).
 const SEAT = { table: "10", seatNumber: 1 };
@@ -44,7 +44,7 @@ test("switching to FIRST_NAME shows the name in chat instead of the alias", asyn
     await pageA.goto("/chat");
     await pageA.getByRole("textbox").first().fill(messageText);
     await pageA.getByRole("button", { name: "Enviar" }).click();
-    await expect(pageA.getByText(messageText)).toBeVisible();
+    await expect(pageA.getByRole("log").getByText(messageText)).toBeVisible();
 
     // B sees the message under A's alias (A is still HIDDEN by default).
     await signUpNewUser(contextB);
@@ -101,14 +101,14 @@ test("avatar upload shows up in chat and as a photo badge on the occupied seat f
     const pageA = await contextA.newPage();
     await pageA.goto(`/sala/${ROOM_SLUG}`);
     await seatLocator(pageA, SEAT.table, SEAT.seatNumber).click();
-    await pageA.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(pageA);
     await expect(pageA.getByRole("button", { name: "Me voy" })).toBeVisible();
 
     await pageA.goto("/chat");
     const messageText = `Foto e2e ${Date.now()}`;
     await pageA.getByRole("textbox").first().fill(messageText);
     await pageA.getByRole("button", { name: "Enviar" }).click();
-    await expect(pageA.getByText(messageText)).toBeVisible();
+    await expect(pageA.getByRole("log").getByText(messageText)).toBeVisible();
 
     // B, logged in, sees A's avatar image both in the chat and as the occupied seat's photo badge.
     await signUpNewUser(contextB);

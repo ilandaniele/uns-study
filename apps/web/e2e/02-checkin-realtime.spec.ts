@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { IN_GEOFENCE_LOCATION, ROOM_SLUG, checkoutCurrent, seatLocator, signUpNewUser } from "./helpers";
+import { IN_GEOFENCE_LOCATION, ROOM_SLUG, checkInOnOpenSeat, checkoutCurrent, seatLocator, signUpNewUser } from "./helpers";
 
 // Seats reserved for this spec (distinct from other spec files to avoid cross-test collisions).
 const SEAT_X = { table: "1", seatNumber: 1 };
@@ -27,7 +27,7 @@ test("check-in, moving seats, and seat-taken propagate in realtime to another vi
     // A checks in on seat X.
     const seatXOnA = seatLocator(pageA, SEAT_X.table, SEAT_X.seatNumber);
     await seatXOnA.click();
-    await pageA.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(pageA);
     await expect(pageA.getByRole("button", { name: "Me voy" })).toBeVisible();
 
     // B sees X become occupied without reloading.
@@ -37,7 +37,7 @@ test("check-in, moving seats, and seat-taken propagate in realtime to another vi
     // A moves to seat Y.
     const seatYOnA = seatLocator(pageA, SEAT_Y.table, SEAT_Y.seatNumber);
     await seatYOnA.click();
-    await pageA.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(pageA);
     // Already seated on X: the app asks before moving, then frees X and occupies Y.
     await expect(pageA.getByRole("dialog", { name: "Ya tenés otro lugar marcado" })).toBeVisible();
     await pageA.getByRole("button", { name: "Sí, cambiarme de lugar" }).click();
@@ -53,7 +53,7 @@ test("check-in, moving seats, and seat-taken propagate in realtime to another vi
     await pageB.reload();
     const seatYOnBAgain = seatLocator(pageB, SEAT_Y.table, SEAT_Y.seatNumber);
     await seatYOnBAgain.click();
-    await pageB.getByRole("button", { name: "Estoy acá" }).click();
+    await checkInOnOpenSeat(pageB);
     await expect(pageB.getByText("Otra persona ya marcó este lugar. Elegí otro del mapa.")).toBeVisible();
   } finally {
     await checkoutCurrent(contextA);

@@ -30,14 +30,17 @@ test("global room chat: realtime delivery, then blocking hides the blocked autho
 
     // B blocks A via the message's "..." menu.
     const messageRow = pageB.locator(".group", { hasText: firstMessage });
-    await messageRow.getByRole("button", { name: "Más opciones" }).click();
-    await pageB.getByRole("button", { name: "Bloquear" }).click();
+    // The list scrolls to the new message, and any scroll closes the menu, so open it until it stays.
+    await expect(async () => {
+      await messageRow.getByRole("button", { name: "Más opciones" }).click();
+      await pageB.getByRole("menuitem", { name: "Bloquear" }).click({ timeout: 1_000 });
+    }).toPass({ timeout: 10_000 });
 
     // A sends a new message; B must not see it (client-side block filtering), even in realtime.
     const secondMessage = `chau-${Date.now()}`;
     await pageA.getByPlaceholder("Escribí un mensaje…").fill(secondMessage);
     await pageA.getByPlaceholder("Escribí un mensaje…").press("Enter");
-    await expect(pageA.getByText(secondMessage)).toBeVisible();
+    await expect(pageA.getByRole("log").getByText(secondMessage)).toBeVisible();
 
     await pageB.waitForTimeout(1500);
     await expect(pageB.getByText(secondMessage)).toHaveCount(0);

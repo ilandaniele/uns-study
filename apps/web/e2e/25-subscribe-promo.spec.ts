@@ -17,7 +17,12 @@ test.use({
   },
 });
 
-async function setup(page: Page, patch: Record<string, unknown>) {
+async function setup(page: Page, patch: Record<string, unknown>, donationPrompt = false) {
+  // The donation sheet shows on a random share of the visits and holds the promo back: fix the outcome.
+  await page.addInitScript((shows) => {
+    const random = Math.random;
+    Math.random = () => (shows ? random() * 0.3 : 0.5 + random() / 2);
+  }, donationPrompt);
   await page.clock.install();
   await page.route("**/api/v1/me", async (route) => {
     const response = await route.fetch();
@@ -44,10 +49,10 @@ test("a free user eventually sees the Pro promo and can dismiss it", async ({ pa
 
 test("on mobile the promo waits until the donation sheet is closed", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await setup(page, { subscriptionsEnabled: true, adFree: false });
+  await setup(page, { subscriptionsEnabled: true, adFree: false }, true);
   // A day-old visitor gets the donation sheet a few seconds after load.
   await page.clock.runFor(5_000);
-  const donate = page.getByRole("dialog", { name: "¿Querés donar?" });
+  const donate = page.getByRole("dialog", { name: "Ayudanos a mantener la app" });
   await expect(donate).toBeVisible();
 
   const card = page.getByRole("complementary", { name: "Suscripción Pro" });

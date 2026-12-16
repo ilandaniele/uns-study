@@ -31,6 +31,9 @@ export async function signUpNewUser(context: BrowserContext): Promise<{ email: s
   if (!res.ok()) {
     throw new Error(`sign-up failed: ${res.status()} ${await res.text()}`);
   }
+  // New users are asked once whether to show their name, in a dialog that covers the map.
+  const { user } = (await res.json()) as { user: { id: string } };
+  await context.addInitScript((id) => window.localStorage.setItem(`sala:identity-prompt-seen:v1:${id}`, "1"), user.id);
   return { email, password };
 }
 
@@ -41,6 +44,14 @@ export function seatAriaPrefix(tableLabel: string, seatNumber: number, kind: "Me
 
 export function seatLocator(page: Page, tableLabel: string, seatNumber: number, kind: "Mesa" | "Barra" = "Mesa") {
   return page.locator(`[aria-label^="${seatAriaPrefix(tableLabel, seatNumber, kind)}"]`);
+}
+
+/** "Estoy acá" on the open seat, then the required "¿Hasta qué hora te quedás?" step. */
+export async function checkInOnOpenSeat(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Estoy acá" }).click();
+  const dialog = page.getByRole("dialog", { name: "¿Hasta qué hora te quedás?" });
+  await dialog.getByRole("button", { name: "3 h", exact: true }).click();
+  await dialog.getByRole("button", { name: "Estoy acá" }).click();
 }
 
 /**
