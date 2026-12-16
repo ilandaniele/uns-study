@@ -4,7 +4,7 @@ import { ADMIN_MARK_OCCUPIED_MIN_MINUTES, ADMIN_MARK_OCCUPIED_MAX_MINUTES, OCCUP
 import { env } from "../env.js";
 import { RoomsService } from "../rooms/rooms.service.js";
 import { RoomStateService, type SeatStateChange } from "../rooms/room-state.service.js";
-import { PresenceService } from "../presence/presence.service.js";
+import { allowedDistanceM, PresenceService } from "../presence/presence.service.js";
 import { RolesService } from "../users/roles.service.js";
 import { RoomCache } from "../common/cache/room-cache.service.js";
 import { ADMIN_FREE_MARK_MINUTES, ADMIN_OVERRIDE_WEIGHT } from "../observations/observations.service.js";
@@ -192,7 +192,7 @@ export class AdminRoomsService {
       result.details ??
       (() => {
         const distanceM = this.presence.haversineDistanceM(room, location);
-        const allowedM = room.geofenceRadiusM + Math.min(location.accuracy, env.presenceMaxAccuracyM) / 2;
+        const allowedM = allowedDistanceM(room.geofenceRadiusM, location.accuracy);
         return { distanceM: Math.round(distanceM), accuracyM: Math.round(location.accuracy), radiusM: room.geofenceRadiusM, allowedM: Math.round(allowedM) };
       })();
 

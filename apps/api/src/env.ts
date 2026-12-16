@@ -41,7 +41,7 @@ export function loadEnv(src: Record<string, string | undefined>) {
     // E2E-only hooks (e.g. force-expire a check-in). Hard-disabled in production, like the presence bypass.
     e2eTestHooks: !isProduction && bool(src, "E2E_TEST_HOOKS", false),
     presenceMaxAgeS: num(src, "PRESENCE_MAX_AGE_S", 120),
-    presenceMaxAccuracyM: num(src, "PRESENCE_MAX_ACCURACY_M", 150),
+    presenceMaxAccuracyM: num(src, "PRESENCE_MAX_ACCURACY_M", 250),
     turnstileSecretKey: src.TURNSTILE_SECRET_KEY ?? "",
     adminEmails: (src.ADMIN_EMAILS ?? "")
       .split(",")

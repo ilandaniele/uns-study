@@ -183,7 +183,7 @@ export function getSeatLocation(precise = true): Promise<LocationInput> {
 
 /** A recent, precise-enough fix is reused for this long instead of sampling the GPS again. */
 const REUSE_FIX_MS = 45_000;
-/** Only fixes at least this precise are worth reusing (the server tolerates up to 150 m). */
+/** Only fixes at least this precise are worth reusing (the server tolerates up to 250 m). */
 const REUSE_MAX_ACCURACY_M = 80;
 
 let lastFix: LocationInput | null = null;

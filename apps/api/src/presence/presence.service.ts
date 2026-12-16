@@ -47,6 +47,11 @@ export interface RequirePresenceInput {
   options?: PresenceValidateOptions;
 }
 
+/** How far from the room's center a reading may fall, given the accuracy the device reports. */
+export function allowedDistanceM(radiusM: number, accuracyM: number): number {
+  return radiusM + Math.min(accuracyM, MAX_ACCURACY_SLACK_M);
+}
+
 export class PresenceService {
   /** Great-circle distance between two lat/lng points, in meters. */
   haversineDistanceM(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }): number {
@@ -126,7 +131,7 @@ export class PresenceService {
     // inaccurate fix doesn't buy unlimited slack) is tolerated on top of the radius (50 m radius + 50 m
     // accuracy -> reading up to 100 m from the room center).
     const distanceM = this.haversineDistanceM(room, { latitude, longitude });
-    const allowedM = room.geofenceRadiusM + Math.min(accuracy, MAX_ACCURACY_SLACK_M);
+    const allowedM = allowedDistanceM(room.geofenceRadiusM, accuracy);
     const details: PresenceDetails = {
       distanceM: Math.round(distanceM),
       accuracyM: Math.round(accuracy),
@@ -134,6 +139,8 @@ export class PresenceService {
       allowedM: Math.round(allowedM),
     };
 
+    // Laptops located by Wi-Fi often report 150-200 m while reading a few meters from the room, so this
+    // limit only drops readings too vague to mean anything; the distance check below is the geofence.
     if (accuracy > maxAccuracyM) {
       return reject("POOR_ACCURACY", details);
     }
