@@ -155,6 +155,8 @@ describe("AdminRoomsService — geofence calibration", () => {
     expect(result.valid).toBe(true);
     expect(result.reason).toBeNull();
     expect(result.distanceM).toBe(0);
+    // Same limit the real check applies: radius + reported accuracy (capped at 50 m).
+    expect(result.allowedM).toBe((await svc.getGeofence(roomId)).radiusM + 15);
   });
 
   it("testGeofence reports a failing reading far outside the geofence", async () => {

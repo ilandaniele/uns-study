@@ -5,7 +5,7 @@ describe("loadEnv", () => {
   it("applies the documented defaults", () => {
     const e = loadEnv({ IP_HASH_SALT: "s" });
     expect(e.presenceMaxAgeS).toBe(120);
-    expect(e.presenceMaxAccuracyM).toBe(150);
+    expect(e.presenceMaxAccuracyM).toBe(250);
     expect(e.seatVerifierMinConfidence).toBe(0.8);
     expect(e.subscriptionPriceArs).toBe(1500);
     expect(e.webOrigins).toEqual(["http://localhost:3000"]);
@@ -42,7 +42,7 @@ describe("loadEnv", () => {
       OWNER_EMAIL: " Boss@X.test ",
     });
     expect(e.presenceMaxAgeS).toBe(30);
-    expect(e.presenceMaxAccuracyM).toBe(150);
+    expect(e.presenceMaxAccuracyM).toBe(250);
     expect(e.presenceDevBypass).toBe(true);
     expect(e.maintenanceMode).toBe(true);
     expect(e.adminEmails).toEqual(["a@x.test", "b@x.test"]);

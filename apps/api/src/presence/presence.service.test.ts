@@ -83,6 +83,21 @@ describe("PresenceService accuracy tolerance", () => {
     expect(result.valid).toBe(true);
   });
 
+  it("accepts a Wi-Fi laptop fix read 29 m away with 160 m accuracy, under the default limit", () => {
+    const result = svc.validate(center, at(0.00026, 160), { isProduction: true, devBypass: false });
+    expect(result.valid).toBe(true);
+  });
+
+  it("still rejects a 160 m accuracy fix read more than 100 m away", () => {
+    const result = svc.validate(center, at(0.001, 160), { isProduction: true, devBypass: false });
+    expect(result.reason).toBe("OUTSIDE_GEOFENCE");
+  });
+
+  it("rejects a fix vaguer than the default limit", () => {
+    const result = svc.validate(center, at(0, 300), { isProduction: true, devBypass: false });
+    expect(result.reason).toBe("POOR_ACCURACY");
+  });
+
   it("rejects a precise fix 80 m away", () => {
     const result = svc.validate(center, at(0.00072, 10), { isProduction: true, devBypass: false, maxAccuracyM: 100 });
     expect(result.reason).toBe("OUTSIDE_GEOFENCE");
