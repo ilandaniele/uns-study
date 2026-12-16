@@ -571,6 +571,17 @@ export function RoomPageClient({ slug }: { slug: string }) {
     </div>
   ) : null;
 
+  // Desktop: in the right column, where the seat detail goes, so the map keeps its size. Below lg: over the map.
+  const multiSelectBar = selecting ? (
+    <AdminMultiSelectBar
+      roomSlug={slug} seatIds={multiSeatIds}
+      selectedLabels={[...multiSeatIds].flatMap(id => { const seat = seatById.get(id); return seat ? [{ id, label: seatDisplayLabel(tableById.get(seat.tableId) ?? null, seat.code, seat.seatNumber) }] : []; })}
+      onRemove={id => setMultiSeatIds(current => toggleSeatSelection(current, id))}
+      onClear={() => setMultiSeatIds(new Set())} onClose={closeMultiSelect} onPendingChange={setMultiPending}
+      onDone={message => { setAdminMessage(message); closeMultiSelect(); handleChanged(); }}
+    />
+  ) : null;
+
   const notices = (
     <>
       {isAdmin ? (
@@ -585,7 +596,7 @@ export function RoomPageClient({ slug }: { slug: string }) {
             setMultiSeatIds(new Set());
             setMultiSelect(true);
             setAdminMessage(null);
-            window.requestAnimationFrame(() => mapSectionRef.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+            if (!isLargeDesktop) window.requestAnimationFrame(() => mapSectionRef.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
           }}
         />
       ) : null}
@@ -682,17 +693,13 @@ export function RoomPageClient({ slug }: { slug: string }) {
       </section> : null}
 
       <section ref={mapSectionRef} aria-label="Plano interactivo de la sala" className="order-2 flex min-w-0 scroll-mt-24 flex-col gap-2 lg:sticky lg:top-[var(--room-sticky-top,81px)] lg:order-2 lg:col-start-1">
-        {selecting ? <div className="sticky top-[var(--room-sticky-top,81px)] z-20"><AdminMultiSelectBar
-          roomSlug={slug} seatIds={multiSeatIds}
-          selectedLabels={[...multiSeatIds].flatMap(id => { const seat = seatById.get(id); return seat ? [{ id, label: seatDisplayLabel(tableById.get(seat.tableId) ?? null, seat.code, seat.seatNumber) }] : []; })}
-          onRemove={id => setMultiSeatIds(current => toggleSeatSelection(current, id))}
-          onClear={() => setMultiSeatIds(new Set())} onClose={closeMultiSelect} onPendingChange={setMultiPending}
-          onDone={message => { setAdminMessage(message); closeMultiSelect(); handleChanged(); }}/></div>
-          : <p className="text-center text-xs font-medium text-muted">Tocá un asiento para ver sus opciones y marcar tu lugar.</p>}
+        {multiSelectBar && !isLargeDesktop
+          ? <div className="sticky top-[var(--room-sticky-top,81px)] z-20">{multiSelectBar}</div>
+          : <p className="text-center text-xs font-medium text-muted">{selecting ? "Tocá asientos o mesas enteras para elegirlos." : "Tocá un asiento para ver sus opciones y marcar tu lugar."}</p>}
         <div className="lg:mx-auto lg:w-fit lg:max-w-full">
           <div
             onPointerDownCapture={preloadSeatDetail}
-            className={`relative h-[min(calc(100svh-272px-var(--room-banner-space,0px)),calc((100vw-2rem)*1.4092))] min-h-[180px] w-full overflow-hidden rounded-control border border-app bg-surface lg:mx-auto lg:aspect-[1090/1536] ${selecting ? "lg:h-[calc(100dvh-360px)]" : "lg:h-[calc(100dvh-140px)]"} lg:w-auto lg:max-w-full`}
+            className="relative h-[min(calc(100svh-272px-var(--room-banner-space,0px)),calc((100vw-2rem)*1.4092))] min-h-[180px] w-full overflow-hidden rounded-control border border-app bg-surface lg:mx-auto lg:aspect-[1090/1536] lg:h-[calc(100dvh-140px)] lg:w-auto lg:max-w-full"
           >
             <div className="absolute right-3 top-3 z-10 hidden lg:block">
               <ShareRoomButton summary={map.summary} name={map.room.name} />
@@ -739,8 +746,8 @@ export function RoomPageClient({ slug }: { slug: string }) {
             people={people}
             connected={connected}
             onOpenHowTo={openHowTo}
-            detailKey={selectedSeat?.id ?? "empty"}
-            detailSlot={detail ?? <RightPanelEmptyState hasActiveCheckIn={activeCheckIn != null} />}
+            detailKey={selecting ? "multi-select" : (selectedSeat?.id ?? "empty")}
+            detailSlot={multiSelectBar ?? detail ?? <RightPanelEmptyState hasActiveCheckIn={activeCheckIn != null} />}
           />
           {notices}
           {proCards}

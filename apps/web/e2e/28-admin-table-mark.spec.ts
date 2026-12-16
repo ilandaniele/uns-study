@@ -33,8 +33,24 @@ for (const viewport of [{ name: "desktop", width: 1280, height: 900 }, { name: "
     await expect(page.locator(tableButtons)).toHaveCount(12);
 
     const table = (n: number) => page.locator(`${tableButtons}[aria-label*="toda la Mesa ${n} ("]`);
+    const map = page.getByRole("region", { name: "Plano interactivo de la sala" }).locator("svg").first();
+    const bar = page.getByRole("region", { name: "Selección de varios lugares" });
+    const desktop = viewport.name === "desktop";
+    if (desktop) await page.evaluate(() => window.scrollTo(0, 600));
+    const before = desktop ? await map.boundingBox() : null;
     await table(3).click();
     await expect(table(3)).toHaveAttribute("aria-pressed", "true");
+    await expect(bar).toBeInViewport({ ratio: 1 });
+    if (before) {
+      // The controls go in the right column, so the map keeps its size.
+      const after = (await map.boundingBox())!;
+      expect(after.width).toBeCloseTo(before.width, 0);
+      expect(after.height).toBeCloseTo(before.height, 0);
+      expect((await bar.boundingBox())!.x).toBeGreaterThan(after.x + after.width);
+      // The page had been scrolled: the controls come into view, below the sticky header.
+      const header = (await page.locator("header").first().boundingBox())!;
+      await expect.poll(async () => (await bar.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
+    }
     await expect(page.getByText("8 lugares elegidos")).toBeVisible();
 
     await table(4).click();
