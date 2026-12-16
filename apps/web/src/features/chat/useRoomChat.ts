@@ -8,7 +8,7 @@ import { apiDelete, apiFetch, apiPost, ApiRequestError } from "@/lib/api";
 import { DataPaths } from "@/lib/prefetch";
 import { fetchCached, peekCached } from "@/lib/query-cache";
 import { getSocket, joinChat, leaveChat } from "@/lib/socket";
-import { mergeMessages } from "./grouping";
+import { addMessage, mergeMessages } from "./grouping";
 
 export interface UseRoomChatResult {
   /** Ascending (oldest first), ready to render top-to-bottom. Messages from blocked authors are already removed. */
@@ -95,7 +95,7 @@ export function useRoomChat(roomSlug: string, blockedIds: Set<string>): UseRoomC
   // Appends unconditionally; the returned `visibleMessages` filters blocked authors out at
   // render time, so this never needs to read `blockedIds` (kept out of dependency arrays).
   const appendMessage = useCallback((message: ChatMessageDto) => {
-    setMessages((prev) => (prev.some((m) => m.id === message.id) ? prev : [...prev, message]));
+    setMessages((prev) => addMessage(prev, message));
   }, []);
 
   useEffect(() => {
