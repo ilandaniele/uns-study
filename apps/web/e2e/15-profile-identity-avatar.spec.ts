@@ -44,7 +44,9 @@ test("switching to FIRST_NAME shows the name in chat instead of the alias", asyn
     await pageA.goto("/chat");
     await pageA.getByRole("textbox").first().fill(messageText);
     await pageA.getByRole("button", { name: "Enviar" }).click();
-    await expect(pageA.getByRole("log").getByText(messageText)).toBeVisible();
+    // Own bubble, with "Eliminar", even though A is shown to everyone as an alias.
+    const ownMessage = pageA.locator(".group", { has: pageA.locator("[data-message-bubble]", { hasText: messageText }) });
+    await expect(ownMessage).toBeVisible();
 
     // B sees the message under A's alias (A is still HIDDEN by default).
     await signUpNewUser(contextB);

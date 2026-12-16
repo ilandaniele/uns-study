@@ -78,3 +78,15 @@ export function mergeMessages<T extends { id: string; createdAt: string }>(prev:
   for (const m of page) byId.set(m.id, m);
   return [...byId.values()].sort((x, y) => (x.createdAt === y.createdAt ? x.id.localeCompare(y.id) : x.createdAt < y.createdAt ? -1 : 1));
 }
+
+/**
+ * Adds one message, whether it comes from the broadcast or from the sender's own request. Either may
+ * arrive first, and only the sender's copy carries `mine` (the sole sign of authorship while the
+ * author shows an alias), so a repeated message keeps the shown copy but takes that mark.
+ */
+export function addMessage<T extends { id: string; mine?: boolean }>(prev: T[], message: T): T[] {
+  const shown = prev.find((m) => m.id === message.id);
+  if (!shown) return [...prev, message];
+  if (!message.mine || shown.mine) return prev;
+  return prev.map((m) => (m === shown ? { ...m, mine: true } : m));
+}
