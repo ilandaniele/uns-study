@@ -1,4 +1,4 @@
-import type { RoomMapDto } from "@sala/contracts";
+import type { RoomMapDto, SeatDto } from "@sala/contracts";
 
 /**
  * Photographic backdrop for a room: a day photo and a night photo, selected by local time, of
@@ -70,6 +70,20 @@ function buildPrincipal(): PhotoSkin {
 }
 
 const SKINS: Record<string, PhotoSkin> = { principal: buildPrincipal() };
+
+const placedSeats = new WeakMap<PhotoSkin, WeakMap<SeatDto, SeatDto>>();
+
+/**
+ * The seat moved onto its chair in the photo. The same seat object always gives back the same result, so
+ * a live change to one seat re-renders that marker and not the other 107.
+ */
+export function placeSeat(skin: PhotoSkin, seat: SeatDto): SeatDto {
+  let placed = placedSeats.get(skin);
+  if (!placed) placedSeats.set(skin, (placed = new WeakMap()));
+  let shown = placed.get(seat);
+  if (!shown) placed.set(seat, (shown = { ...seat, ...skin.seats.get(seat.code)!, rotation: 0 }));
+  return shown;
+}
 
 /**
  * The photo skin for this room, or null when there is none or the live layout has a seat the photo

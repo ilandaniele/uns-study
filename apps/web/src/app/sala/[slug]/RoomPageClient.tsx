@@ -38,7 +38,7 @@ import { useSeatActions } from "@/features/room/useSeatActions";
 import { useSeatDispute } from "@/features/room/useSeatDispute";
 import { MarkAllOccupiedCard } from "@/features/admin/MarkAllOccupiedCard";
 import { AdminMultiSelectBar } from "@/features/admin/AdminMultiSelectBar";
-import { toggleSeatSelection } from "@/features/admin/mark-seats";
+import { toggleSeatSelection, toggleTableSelection } from "@/features/admin/mark-seats";
 import { useAdminAccess } from "@/features/admin/useAdminAccess";
 import { PeopleList } from "@/features/people/PeopleList";
 import { useOccupants } from "@/features/people/useOccupants";
@@ -303,7 +303,7 @@ export function RoomPageClient({ slug }: { slug: string }) {
   const handleSelectSeat = useCallback(
     (seat: SeatDto) => {
       if (selecting) {
-        if (multiPending || multiLockedSeatIds.has(seat.id)) return;
+        // Locked and pending seats never get here: the map disables them.
         setMultiSeatIds((current) => toggleSeatSelection(current, seat.id));
         return;
       }
@@ -313,7 +313,7 @@ export function RoomPageClient({ slug }: { slug: string }) {
       // Warm the GPS while the person reads the seat panel, so "Estoy acá" answers instantly.
       if (signedIn) primeLocation();
     },
-    [clearError, signedIn, selecting, multiPending, multiLockedSeatIds],
+    [clearError, signedIn, selecting],
   );
 
   const closeDetail = useCallback(() => {
@@ -494,6 +494,17 @@ export function RoomPageClient({ slug }: { slug: string }) {
     );
   }
 
+  // The middle of a table starts the selection by itself, so a whole table takes two taps: table, "Ocupados".
+  const handleToggleTable = (tableId: string) => {
+    const seatIds = map.seats.filter((seat) => seat.tableId === tableId && !multiLockedSeatIds.has(seat.id)).map((seat) => seat.id);
+    if (!selecting) {
+      closeDetail();
+      setAdminMessage(null);
+      setMultiSelect(true);
+    }
+    setMultiSeatIds((current) => toggleTableSelection(selecting ? current : new Set(), seatIds));
+  };
+
   const roomMap = (
     <RoomMap
       map={map}
@@ -509,6 +520,7 @@ export function RoomPageClient({ slug }: { slug: string }) {
       multiSelectedSeatIds={selecting ? multiSeatIds : undefined}
       multiLockedSeatIds={multiLockedSeatIds}
       selectionPending={multiPending}
+      onToggleTable={isAdmin ? handleToggleTable : undefined}
     />
   );
 

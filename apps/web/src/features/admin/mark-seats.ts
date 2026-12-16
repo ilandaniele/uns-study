@@ -10,6 +10,20 @@ export function toggleSeatSelection(selection: ReadonlySet<string>, seatId: stri
   return next;
 }
 
+/** Adds every seat of a table to the selection, or removes them all when the whole table is already there. */
+export function toggleTableSelection(selection: ReadonlySet<string>, seatIds: readonly string[]): Set<string> {
+  const next = new Set(selection);
+  if (seatIds.length > 0 && seatIds.every((id) => next.has(id))) {
+    for (const id of seatIds) next.delete(id);
+    return next;
+  }
+  for (const id of seatIds) {
+    if (next.size >= ADMIN_MARK_SEATS_MAX) break;
+    next.add(id);
+  }
+  return next;
+}
+
 export function selectionLabel(count: number): string {
   if (count === 0) return "Tocá los lugares en el mapa";
   return count === 1 ? "1 lugar elegido" : `${count} lugares elegidos`;

@@ -54,7 +54,8 @@ adminRoomsRouter.post("/admin/rooms/:idOrSlug/mark-all-occupied", requireAdmin, 
 adminRoomsRouter.post("/admin/rooms/:idOrSlug/mark-seats", requireAdmin, zBody(adminMarkSeatsSchema), async (c) => {
   const user = currentUser(c);
   const { adminRooms, rateLimit, realtime } = c.var.services;
-  const limit = await rateLimit.check(`admin:mark-all-occupied:${user.id}`, 10, 60);
+  // Own bucket: an admin walking the room marks a few seats at a time, far more often than whole rooms.
+  const limit = await rateLimit.check(`admin:mark-seats:${user.id}`, 60, 60);
   if (!limit.allowed) throw ApiErrors.rateLimited();
   const { seatIds, status } = c.req.valid("json");
   const { roomId, count, skipped, expiresAt, changes } = await adminRooms.markSeats(c.req.param("idOrSlug"), user.id, seatIds, status);

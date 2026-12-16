@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { photoSkinFor } from "./photo-skin";
+import type { SeatDto } from "@sala/contracts";
+import { photoSkinFor, placeSeat } from "./photo-skin";
 
 function seatCodes(): string[] {
   const codes: string[] = [];
@@ -11,6 +12,17 @@ function seatCodes(): string[] {
 function mapOf(slug: string, codes: string[]) {
   return { room: { slug } as never, seats: codes.map((code) => ({ code }) as never) };
 }
+
+describe("placeSeat", () => {
+  it("moves the seat onto its photo chair and returns the same object until the seat changes", () => {
+    const skin = photoSkinFor(mapOf("principal", seatCodes()))!;
+    const seat = { id: "s", code: "M01-S01", x: 1, y: 2, rotation: 90, status: "FREE" } as SeatDto;
+    const shown = placeSeat(skin, seat);
+    expect(shown).toMatchObject({ ...skin.seats.get("M01-S01")!, rotation: 0, status: "FREE" });
+    expect(placeSeat(skin, seat)).toBe(shown);
+    expect(placeSeat(skin, { ...seat, status: "OCCUPIED" })).toMatchObject({ status: "OCCUPIED" });
+  });
+});
 
 describe("photoSkinFor", () => {
   it("covers all 108 places of the main room", () => {

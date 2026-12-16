@@ -60,4 +60,13 @@ describe("administrative bulk marks over HTTP and SQLite", () => {
     expect((await fixture.services.roomState.getLiveSeatStates(roomId)).get(seats[0]!.id)?.status).toBe("OCCUPIED");
     expect(fixture.db.select().from(schema.moderationActions).where(eq(schema.moderationActions.action, "ADMIN_MARK_ALL_OCCUPIED_UNDO")).all()).toHaveLength(0);
   });
+
+  it("lets an admin mark seats one after another past the total-mark limit, and still caps total marks", async () => {
+    for (let i = 0; i < 30; i++) {
+      expect((await call("mark-seats", "POST", { seatIds: [seats[i]!.id], status: "OCCUPIED" })).status).toBe(201);
+    }
+    for (let i = 0; i < 10; i++) expect((await call("mark-all-occupied", "POST", { minutes: 60 })).status).toBe(201);
+    expect((await call("mark-all-occupied", "POST", { minutes: 60 })).status).toBe(429);
+    expect((await call("mark-seats", "POST", { seatIds: [seats[0]!.id], status: "FREE" })).status).toBe(201);
+  });
 });

@@ -1,6 +1,6 @@
 import { ADMIN_MARK_SEATS_MAX } from "@sala/contracts";
 import { describe, expect, it } from "vitest";
-import { markSeatsToastMessage, selectionLabel, toggleSeatSelection } from "./mark-seats";
+import { markSeatsToastMessage, selectionLabel, toggleSeatSelection, toggleTableSelection } from "./mark-seats";
 
 describe("mark-seats helpers", () => {
   it("toggles a seat in and out of the selection without mutating it", () => {
@@ -15,6 +15,20 @@ describe("mark-seats helpers", () => {
     const full = new Set(Array.from({ length: ADMIN_MARK_SEATS_MAX }, (_, i) => `s${i}`));
     expect(toggleSeatSelection(full, "extra").size).toBe(ADMIN_MARK_SEATS_MAX);
     expect(toggleSeatSelection(full, "s0").size).toBe(ADMIN_MARK_SEATS_MAX - 1);
+  });
+
+  it("adds a whole table, completes a partial one and removes it when already complete", () => {
+    const partial = new Set(["a1", "b1"]);
+    const full = toggleTableSelection(partial, ["a1", "a2", "a3"]);
+    expect([...full].sort()).toEqual(["a1", "a2", "a3", "b1"]);
+    expect(partial.size).toBe(2);
+    expect([...toggleTableSelection(full, ["a1", "a2", "a3"])]).toEqual(["b1"]);
+    expect([...toggleTableSelection(partial, [])].sort()).toEqual(["a1", "b1"]);
+  });
+
+  it("stops adding a table at the API limit", () => {
+    const almost = new Set(Array.from({ length: ADMIN_MARK_SEATS_MAX - 1 }, (_, i) => `s${i}`));
+    expect(toggleTableSelection(almost, ["x1", "x2"]).size).toBe(ADMIN_MARK_SEATS_MAX);
   });
 
   it("labels the selection", () => {

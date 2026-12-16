@@ -1,12 +1,14 @@
 "use client";
 
 import type { RoomMapDto, SeatAvatarDto, SeatDto } from "@sala/contracts";
-import { memo, useCallback, useMemo } from "react";
+import { memo, useMemo } from "react";
 import { Ceniza } from "../ceniza/Ceniza";
 import { HalloweenDecorations } from "../seasonal-room/HalloweenDecorations";
-import { photoSkinFor, type PhotoSkin } from "./photo-skin";
+import { tableDisplayName } from "./format";
+import { photoSkinFor, placeSeat, type PhotoSkin } from "./photo-skin";
 import { Seat, type SeatFacing } from "./Seat";
 import { StudyTable } from "./StudyTable";
+import { TableMarkButton } from "./TableMarkButton";
 import { WallBar } from "./WallBar";
 import { useRoomDaytime } from "./useRoomDaytime";
 
@@ -31,6 +33,8 @@ export interface RoomMapProps {
   multiSelectedSeatIds?: ReadonlySet<string>;
   multiLockedSeatIds?: ReadonlySet<string>;
   selectionPending?: boolean;
+  /** Admin only: turns the middle of every main table into a button that picks all its seats. */
+  onToggleTable?: (tableId: string) => void;
 }
 
 const NO_FAVORITES: readonly string[] = [];
@@ -44,7 +48,7 @@ const BACK_WINDOWS = 6;
 const SIDE_WINDOW_LENGTH = 220;
 const SIDE_WINDOW_Y = [130, 400, 670, 940, 1210];
 
-export const RoomMap = memo(function RoomMap({ map, mySeatId, selectedSeatId, onSelectSeat, highlightTableCode = null, avatarBySeatId, adminBadgeSeatIds, superAdminBadgeSeatIds, onlyFree = false, favoriteSeatIds = NO_FAVORITES, multiSelectedSeatIds, multiLockedSeatIds, selectionPending = false }: RoomMapProps) {
+export const RoomMap = memo(function RoomMap({ map, mySeatId, selectedSeatId, onSelectSeat, highlightTableCode = null, avatarBySeatId, adminBadgeSeatIds, superAdminBadgeSeatIds, onlyFree = false, favoriteSeatIds = NO_FAVORITES, multiSelectedSeatIds, multiLockedSeatIds, selectionPending = false, onToggleTable }: RoomMapProps) {
   // Photo of the real room when one matches this layout; the drawn room otherwise.
   const skin = useMemo(() => photoSkinFor(map), [map]);
   const dogChairs = useMemo(() => skin ? Array.from(skin.seats.values()) : [], [skin]);
@@ -62,12 +66,8 @@ export const RoomMap = memo(function RoomMap({ map, mySeatId, selectedSeatId, on
   }, [map.seats, map.tables]);
   // Over the photo, each marker sits on its real chair; the layout coordinates stay canonical for everything else.
   const displaySeats = useMemo(
-    () => (skin ? map.seats.map((seat) => ({ ...seat, ...skin.seats.get(seat.code)!, rotation: 0 })) : map.seats),
+    () => (skin ? map.seats.map((seat) => placeSeat(skin, seat)) : map.seats),
     [map.seats, skin],
-  );
-  const handleSelect = useCallback(
-    (shown: SeatDto) => onSelectSeat(map.seats.find((seat) => seat.id === shown.id) ?? shown),
-    [map.seats, onSelectSeat],
   );
   const selectedSeat = selectedSeatId ? displaySeats.find((seat) => seat.id === selectedSeatId) ?? null : null;
 
@@ -97,6 +97,30 @@ export const RoomMap = memo(function RoomMap({ map, mySeatId, selectedSeatId, on
       {skin ? <Ceniza tables={skin.tables} chairs={dogChairs} /> : null}
       {skin ? <HalloweenDecorations width={width} height={height} /> : null}
 
+      {/* Before the seats, so a chair that overlaps the tabletop keeps its own tap. */}
+      {onToggleTable
+        ? map.tables.filter((table) => table.type === "MAIN_TABLE").map((table) => {
+            const rect = skin?.tables.get(table.code) ?? table;
+            const markable = map.seats.filter((seat) => seat.tableId === table.id && !multiLockedSeatIds?.has(seat.id));
+            return (
+              <TableMarkButton
+                key={table.id}
+                tableId={table.id}
+                name={tableDisplayName(table, table.code)}
+                nickname={table.nickname ?? null}
+                x={rect.x}
+                y={rect.y}
+                width={rect.width}
+                height={rect.height}
+                seatCount={markable.length}
+                selected={Boolean(multiSelectedSeatIds) && markable.length > 0 && markable.every((seat) => multiSelectedSeatIds!.has(seat.id))}
+                disabled={selectionPending}
+                onToggle={onToggleTable}
+              />
+            );
+          })
+        : null}
+
       {displaySeats.map((seat) => {
         const meta = seatMeta.get(seat.id)!;
         return (
@@ -109,7 +133,7 @@ export const RoomMap = memo(function RoomMap({ map, mySeatId, selectedSeatId, on
             isMySeat={seat.id === mySeatId}
             isSelected={multiSelectedSeatIds ? multiSelectedSeatIds.has(seat.id) : seat.id === selectedSeatId}
             disabled={Boolean(multiSelectedSeatIds && (selectionPending || multiLockedSeatIds?.has(seat.id)))}
-            onSelect={handleSelect}
+            onSelect={onSelectSeat}
             avatar={avatarBySeatId?.get(seat.id) ?? null}
             adminBadge={superAdminBadgeSeatIds?.has(seat.id) ? "SUPERADMIN" : adminBadgeSeatIds?.has(seat.id) ?? false}
             dimmed={onlyFree && seat.status !== "FREE" && seat.id !== mySeatId && seat.id !== selectedSeatId}
