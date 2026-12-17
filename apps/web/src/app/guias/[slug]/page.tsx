@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/AdSlot";
 import { BackButton } from "@/components/BackButton";
-import { GUIDES, getGuide } from "@/features/guides/guides";
+import { GUIDES, ROOM_GUIDES, getGuide } from "@/features/guides/guides";
 import { GUIDE_RESOURCES, GUIDE_RESOURCES_CHECKED, GUIDE_SCOPE, ROOM_GUIDE_RESOURCES_CHECKED } from "@/features/guides/guide-resources";
+import { GuideTableView } from "@/features/guides/GuideTableView";
 import { RoomGuideWalkthrough } from "@/features/guides/RoomGuideWalkthrough";
 
 export function generateStaticParams() {
@@ -21,6 +22,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     title: guide.title,
     description: guide.description,
     alternates: { canonical: `/guias/${guide.slug}` },
+    ...(guide.noindex ? { robots: { index: false, follow: true } } : {}),
     openGraph: { type: "article", title: guide.title, description: guide.description, url: `/guias/${guide.slug}`, modifiedTime: guide.updated },
   };
 }
@@ -32,7 +34,7 @@ export default async function GuidePage(props: Props) {
   const guide = getGuide(slug);
   if (!guide) notFound();
 
-  const resourcesChecked = guide.slug === "visitar-la-sala-de-estudio-uns" ? ROOM_GUIDE_RESOURCES_CHECKED : GUIDE_RESOURCES_CHECKED;
+  const resourcesChecked = ROOM_GUIDES.includes(guide) ? ROOM_GUIDE_RESOURCES_CHECKED : GUIDE_RESOURCES_CHECKED;
   const others = GUIDES.filter((g) => g.slug !== guide.slug);
 
   return (
@@ -72,6 +74,7 @@ export default async function GuidePage(props: Props) {
             {section.paragraphs.map((paragraph) => (
               <p key={paragraph.slice(0, 48)}>{paragraph}</p>
             ))}
+            {section.table ? <GuideTableView table={section.table} /> : null}
             {section.list ? (
               <ul className="list-disc space-y-1 pl-5">
                 {section.list.map((item) => (

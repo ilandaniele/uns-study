@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { GUIDES, getGuide } from "./guides";
+import sitemap from "@/app/sitemap";
+import { GUIDES, ROOM_GUIDES, getGuide } from "./guides";
 import { GUIDE_RESOURCES, GUIDE_SCOPE } from "./guide-resources";
 
 describe("guides", () => {
@@ -47,6 +48,20 @@ describe("guides", () => {
     for (const guide of GUIDES) {
       expect(guide.readingMinutes, guide.slug).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  it("keeps every table row as wide as its header and uniquely named", () => {
+    for (const guide of GUIDES) for (const { table } of guide.sections) {
+      if (!table) continue;
+      for (const row of table.rows) expect(row.length, `${guide.slug}: ${row[0]}`).toBe(table.columns.length);
+      expect(new Set(table.rows.map((row) => row[0])).size, guide.slug).toBe(table.rows.length);
+    }
+  });
+
+  it("lists in the sitemap exactly the guides search engines may index", () => {
+    const listed = sitemap().map((entry) => entry.url.split("/guias/")[1]).filter(Boolean);
+    expect(listed.sort()).toEqual(GUIDES.filter((guide) => !guide.noindex).map((guide) => guide.slug).sort());
+    expect(ROOM_GUIDES.some((guide) => guide.noindex)).toBe(false);
   });
 
   it("looks guides up by slug", () => {

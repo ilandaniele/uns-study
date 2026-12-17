@@ -40,6 +40,11 @@ function AboutSection() {
           <h2 id="about-heading" className="text-2xl font-bold tracking-tight text-main">Estudiar en la sala de lectura de Alem, Bahía Blanca</h2>
           <p>Este mapa representa la sala de lectura Manuel Gil, en avenida Alem 1253. Podés consultar los reportes de disponibilidad sin registrarte. Quienes están en la sala ayudan a mantenerlos al día; no son datos de sensores ni una reserva de lugar.</p>
           <Link href="/guias/visitar-la-sala-de-estudio-uns" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">Prepará tu visita: ubicación, horarios y ejemplos del mapa →</Link>
+          <ul className="flex flex-wrap gap-x-6">
+            <li><Link href="/guias/horarios-y-cierres-sala-manuel-gil" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">Horarios, feriados y cierres</Link></li>
+            <li><Link href="/guias/salas-de-lectura-uns-alem-y-palihue" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">Alem o Palihue</Link></li>
+            <li><Link href="/guias/plano-sala-manuel-gil-mesas-y-asientos" className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">Plano de mesas y asientos</Link></li>
+          </ul>
         </div>
         <div className="grid gap-6 md:grid-cols-3">
           <div className="space-y-2">
@@ -59,7 +64,7 @@ function AboutSection() {
           <div className="space-y-2">
             <h3 className="font-semibold text-main">Horario de referencia de la app</h3>
             <p>{ROOM_HOURS_COPY}</p>
-            <p>La guía de visita distingue este horario de las fuentes institucionales. Consultá los <a href="https://bc.uns.edu.ar/salasdelectura/" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">avisos de la Biblioteca Central UNS</a> para confirmar acceso y cambios excepcionales.</p>
+            <p>La Biblioteca Central publica apertura a las 07:00 de lunes a viernes. Consultá los <a href="https://bc.uns.edu.ar/salasdelectura/" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">avisos de la Biblioteca Central UNS</a> para confirmar acceso y cambios excepcionales.</p>
           </div>
           <div className="space-y-2">
             <h3 className="font-semibold text-main">Herramientas para aprovechar el tiempo</h3>

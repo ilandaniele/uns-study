@@ -25,7 +25,18 @@ test("a visitor can read the room information and navigate the guide without Jav
   await expect(page.getByRole("link", { name: "ilan.daniele@gmail.com", exact: true })).toHaveAttribute("href", "mailto:ilan.daniele@gmail.com");
 
   await page.getByRole("link", { name: "Guías de estudio", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Ideas para estudiar mejor", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Guías de la sala y de estudio", exact: true })).toBeVisible();
+});
+
+test("the room notices can be read as a table and general guides stay out of search engines", async ({ page }) => {
+  await page.goto("/guias");
+  await page.getByRole("link", { name: "Horarios y cierres de la sala de Alem: feriados, recesos y paros", exact: true }).click();
+  const table = page.getByRole("table", { name: "Funcionamiento de la sala Manuel Gil según los avisos de 2026" });
+  await expect(table.getByRole("row", { name: /3 y 4 de octubre/ })).toContainText("Cerrada");
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+
+  await page.goto("/guias/procrastinacion");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, follow");
 });
 
 test("public billing information and a contact alternative remain readable without JavaScript", async ({ page }) => {

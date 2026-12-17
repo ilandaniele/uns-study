@@ -4,7 +4,11 @@ import { BackButton } from "@/components/BackButton";
 import { HOW_TO_STEPS } from "@/features/help/how-to-steps";
 import { ROOM_HOURS_COPY } from "@/features/help/room-hours-copy";
 
-export const metadata: Metadata = { title: "Cómo usar" };
+export const metadata: Metadata = {
+  title: "Cómo usar el mapa de la sala",
+  description: "Cómo ver qué lugares hay en la sala de estudio de Alem, informar un asiento, marcar «Estoy acá» y liberar tu lugar, con respuestas a dudas frecuentes.",
+  alternates: { canonical: "/como-usar" },
+};
 
 const FAQ: { q: string; a: string }[] = [
   { q: "¿Puedo reservar un lugar?", a: "No, no hay reservas. Los lugares son para quien está sentado ahí." },

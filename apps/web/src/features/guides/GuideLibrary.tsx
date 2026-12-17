@@ -62,9 +62,9 @@ export function GuideLibrary({ guides }: { guides: Summary[] }) {
                 <span className="mb-2 text-xs text-muted">
                   {g.readingMinutes} min de lectura
                 </span>
-                <h2 className="text-lg font-bold leading-snug group-hover:text-primary">
+                <h3 className="text-lg font-bold leading-snug group-hover:text-primary">
                   {g.title}
-                </h2>
+                </h3>
                 <p className="mb-5 mt-3 text-sm leading-relaxed text-muted">
                   {g.description}
                 </p>
