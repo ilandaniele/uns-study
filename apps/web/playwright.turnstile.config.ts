@@ -5,7 +5,6 @@ import base from "./playwright.config";
 // reset that API's SQLite files after the dev server has already opened them (Windows locks).
 export default defineConfig({
   ...base,
-  globalSetup: undefined,
   testMatch: "26-turnstile-retry.spec.ts",
   projects: (["chromium", "webkit"] as const).flatMap((browserName) =>
     [320, 440, 1440].map((width) => ({
