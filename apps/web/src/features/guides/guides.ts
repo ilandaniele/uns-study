@@ -1,6 +1,8 @@
+import { LOCAL_GUIDES } from "./local-guides";
 import { ROOM_GUIDE } from "./room-guide";
 
-export type GuideSection = { heading: string; paragraphs: string[]; list?: string[] };
+export type GuideTable = { caption: string; columns: string[]; rows: string[][] };
+export type GuideSection = { heading: string; paragraphs: string[]; list?: string[]; table?: GuideTable };
 export type Guide = {
   slug: string;
   title: string;
@@ -8,10 +10,14 @@ export type Guide = {
   readingMinutes: number;
   updated: string;
   sections: GuideSection[];
+  /** General study advice that stays readable and linked, but is left out of search engines. */
+  noindex?: true;
 };
 
-export const GUIDES: readonly Guide[] = [
-  ROOM_GUIDE,
+/** About the room itself: what visitors search for and no other site explains. */
+export const ROOM_GUIDES: readonly Guide[] = [ROOM_GUIDE, ...LOCAL_GUIDES];
+
+export const STUDY_GUIDES: readonly Guide[] = [
   {
     slug: "tecnica-pomodoro",
     title: "Pomodoro para estudiar: bloques, pausas y una tarea concreta",
@@ -332,6 +338,7 @@ export const GUIDES: readonly Guide[] = [
   },
   {
     slug: "descanso-sueno-y-rendimiento",
+    noindex: true,
     title: "Descanso, sueño y rendimiento: lo que sostiene tu estudio",
     description:
       "Cómo reservar tiempo de descanso al planificar el estudio, qué recomienda el NHLBI sobre hábitos de sueño y cuándo conviene buscar orientación profesional.",
@@ -397,6 +404,7 @@ export const GUIDES: readonly Guide[] = [
   },
   {
     slug: "tomar-apuntes-en-clase",
+    noindex: true,
     title: "Cómo tomar apuntes en clase: Cornell, papel y computadora",
     description:
       "Organizá apuntes con el método Cornell, transformá notas en preguntas y compará papel y computadora según tus tareas y necesidades de acceso.",
@@ -467,6 +475,7 @@ export const GUIDES: readonly Guide[] = [
   },
   {
     slug: "resolver-ejercicios-de-matematica",
+    noindex: true,
     title: "Estudiar materias de ejercicios: matemática, física y programación",
     description:
       "Cómo estudiar materias de práctica: resolver sin mirar la solución, llevar un cuaderno de errores e intercalar tipos de problemas para rendir mejor.",
@@ -544,6 +553,7 @@ export const GUIDES: readonly Guide[] = [
   },
   {
     slug: "ansiedad-ante-los-examenes",
+    noindex: true,
     title: "Nervios ante un examen: preparación y cuándo buscar apoyo",
     description:
       "Técnicas simples para llegar con más calma a un examen: preparación, respiración, reencuadre de pensamientos y una rutina para el día, más cuándo pedir ayuda.",
@@ -613,6 +623,7 @@ export const GUIDES: readonly Guide[] = [
   },
   {
     slug: "estudiar-en-grupo",
+    noindex: true,
     title: "Estudiar en grupo: cuándo conviene, cuándo no y cómo organizarlo",
     description:
       "Guía para estudiar en grupo sin perder tiempo: cuándo ayuda y cuándo perjudica, qué roles repartir, cómo explicar a otros y cómo evitar que se disperse la charla.",
@@ -687,6 +698,7 @@ export const GUIDES: readonly Guide[] = [
   },
   {
     slug: "procrastinacion",
+    noindex: true,
     title: "Procrastinación: por qué pasa y cómo empezar a estudiar",
     description:
       "Entendé por qué postergás lo que tenés que estudiar y probá herramientas concretas: primeros pasos mínimos, intenciones de implementación y cambios en tu entorno.",
@@ -762,6 +774,7 @@ export const GUIDES: readonly Guide[] = [
   },
   {
     slug: "leer-textos-academicos",
+    noindex: true,
     title: "Leer textos académicos: estrategias para la bibliografía de la facultad",
     description:
       "Cómo leer bibliografía universitaria con más provecho: pre-lectura, preguntas, resúmenes, mapas de síntesis y trucos para encarar fotocopias larguísimas.",
@@ -830,6 +843,8 @@ export const GUIDES: readonly Guide[] = [
     ],
   },
 ];
+
+export const GUIDES: readonly Guide[] = [...ROOM_GUIDES, ...STUDY_GUIDES];
 
 export function getGuide(slug: string): Guide | undefined {
   return GUIDES.find((guide) => guide.slug === slug);

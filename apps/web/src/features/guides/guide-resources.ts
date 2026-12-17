@@ -1,12 +1,15 @@
 /** Links and their stated scope were checked during the editorial audit on this date. */
 export const GUIDE_RESOURCES_CHECKED = "2026-11-15";
-export const ROOM_GUIDE_RESOURCES_CHECKED = GUIDE_RESOURCES_CHECKED;
+export const ROOM_GUIDE_RESOURCES_CHECKED = "2026-12-17";
 
 type Resource = { title: string; url: string; note: string };
 
 /** Scope of the article, without a claim of specialist or institutional review. */
 export const GUIDE_SCOPE: Readonly<Record<string, string>> = {
   "visitar-la-sala-de-estudio-uns": "Información de la sala y ejemplos de uso de esta app. Los reportes no garantizan disponibilidad y los horarios institucionales se consultan en la UNS.",
+  "horarios-y-cierres-sala-manuel-gil": "Transcripción y comparación de avisos ya publicados por la Biblioteca Central. Sirve como antecedente; para un día puntual vale el aviso vigente de la UNS.",
+  "salas-de-lectura-uns-alem-y-palihue": "Datos publicados por la Biblioteca Central, comparados para ayudarte a elegir. No incluye la ocupación de Islas Malvinas ni salas de otras instituciones.",
+  "plano-sala-manuel-gil-mesas-y-asientos": "La disposición que usa el mapa de esta app. No es un plano oficial ni informa la capacidad habilitada del edificio.",
   "tecnica-pomodoro": "Una forma de organizar tareas y pausas. Los bloques adaptados son propuestas para probar, no una medida del aprendizaje ni una certificación del método.",
   "practica-de-recuperacion-y-repaso-espaciado": "Ideas para comprobar lo que recordás y corregir errores. Las fechas del ejemplo se ajustan a la materia y no predicen una nota.",
   "como-preparar-un-final": "Un plan de estudio adaptable. La inscripción, los requisitos y el alcance del examen los confirma tu cátedra por sus canales oficiales.",
@@ -39,6 +42,24 @@ export const GUIDE_RESOURCES: Readonly<Record<string, readonly Resource[]>> = {
       "url": "https://bc.uns.edu.ar/servicios/",
       "note": "Permite distinguir servicios de biblioteca y encontrar el contacto institucional. El horario del mostrador no es el de la sala."
     }
+  ],
+  "horarios-y-cierres-sala-manuel-gil": [
+    { "title": "Biblioteca Central UNS · Salas de lectura", "url": "https://bc.uns.edu.ar/salasdelectura/", "note": "Horario habitual de las dos salas, direcciones y pedido de no reservar asientos." },
+    { "title": "Biblioteca Central UNS · Receso de verano 2025-2026", "url": "https://bc.uns.edu.ar/aviso-de-funcionamiento-receso-de-verano/", "note": "Horarios de las fiestas y de enero, día de limpieza y uso del aula 14." },
+    { "title": "Biblioteca Central UNS · Receso de invierno 2026", "url": "https://bc.uns.edu.ar/fechas-receso-de-invierno/", "note": "Horario de julio, apertura tardía del 29 y cierre de Islas Malvinas." },
+    { "title": "Biblioteca Central UNS · Alerta del 8 de mayo de 2026", "url": "https://bc.uns.edu.ar/aviso-08-05/", "note": "Cierre desde las 13:00 por alerta naranja. Publicado como imagen." },
+    { "title": "Biblioteca Central UNS · Paro del 12 de mayo de 2026", "url": "https://bc.uns.edu.ar/aviso-funcionamiento-12-05/", "note": "Salas abiertas hasta las 16:00. Publicado como imagen." },
+    { "title": "Biblioteca Central UNS · Corte de agua del 3 y 4 de octubre de 2026", "url": "https://bc.uns.edu.ar/aviso-de-funcionamiento-5/", "note": "Cierre de las dos salas. Publicado como imagen." },
+    { "title": "Biblioteca Central UNS · Paro del 13 y 16 de noviembre de 2026", "url": "https://bc.uns.edu.ar/aviso-de-funcionamiento-13-11-y-16-11/", "note": "Ejemplo de horario de 7:00 a 22:00 con la biblioteca cerrada. Los demás avisos están en el mismo sitio." }
+  ],
+  "salas-de-lectura-uns-alem-y-palihue": [
+    { "title": "Biblioteca Central UNS · Salas de lectura", "url": "https://bc.uns.edu.ar/salasdelectura/", "note": "Direcciones, horarios, wifi y condiciones de uso de las dos salas." },
+    { "title": "Biblioteca Central UNS · Servicios", "url": "https://bc.uns.edu.ar/servicios/", "note": "Préstamo de notebooks y periféricos, salas parlantes y silenciosas, y horario de atención." },
+    { "title": "Biblioteca Central UNS · Receso de invierno 2026", "url": "https://bc.uns.edu.ar/fechas-receso-de-invierno/", "note": "Cierre de Islas Malvinas y uso del aula 14 para ampliar el lugar en Alem." }
+  ],
+  "plano-sala-manuel-gil-mesas-y-asientos": [
+    { "title": "Biblioteca Central UNS · Salas de lectura", "url": "https://bc.uns.edu.ar/salasdelectura/", "note": "Confirma la dirección y que la sala se completa por orden de llegada. No publica un plano de mesas." },
+    { "title": "Sala de Estudio · Código que genera el plano", "url": "https://github.com/ilandaniele/uns-study/blob/main/packages/database/src/layout.ts", "note": "Define la posición y el número de cada mesa, barra y asiento del mapa." }
   ],
   "tecnica-pomodoro": [
     {
