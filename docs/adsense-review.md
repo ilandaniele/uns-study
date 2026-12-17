@@ -9,7 +9,7 @@ Cuarto aviso **Low value content** (12 de diciembre). Search Console mostró que
 - Se suman tres artículos propios de la sala: horarios y cierres (pasa a texto los avisos de la Biblioteca Central, publicados casi todos como imagen), diferencias entre Alem y Palihue, y plano de mesas y asientos.
 - Siete guías generales pasan a `noindex, follow` y salen del sitemap: descanso, apuntes, ejercicios, ansiedad, estudio en grupo, procrastinación y textos académicos. Siguen publicadas. Para revertirlo, quitar `noindex` en `guides.ts`.
 - El índice de guías y la portada muestran primero lo propio de la sala.
-- Los avisos de 2026 repiten las 07:00 como apertura entre semana y la app usa 08:00. No se cambió la configuración: decide el propietario.
+- Los avisos de 2026 repiten las 07:00 como apertura entre semana y la app usa 08:00. El propietario confirmó las 08:00 el 17/12; la app no cambia y los artículos aclaran la diferencia.
 
 Cada aviso nuevo de la biblioteca conviene agregarlo a la tabla de `local-guides.ts`, en especial el del receso de verano 2027. La revisión se pide desde la cuenta de AdSense; este cambio no la envía ni garantiza la aprobación.
 
