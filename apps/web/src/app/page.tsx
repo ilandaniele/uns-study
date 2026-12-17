@@ -64,7 +64,7 @@ function AboutSection() {
           <div className="space-y-2">
             <h3 className="font-semibold text-main">Horario de referencia de la app</h3>
             <p>{ROOM_HOURS_COPY}</p>
-            <p>La Biblioteca Central publica apertura a las 07:00 de lunes a viernes. Consultá los <a href="https://bc.uns.edu.ar/salasdelectura/" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">avisos de la Biblioteca Central UNS</a> para confirmar acceso y cambios excepcionales.</p>
+            <p>La Biblioteca Central publica las 07:00 de lunes a viernes, pero en la práctica contá con las 08:00. Consultá los <a href="https://bc.uns.edu.ar/salasdelectura/" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">avisos de la Biblioteca Central UNS</a> para confirmar acceso y cambios excepcionales.</p>
           </div>
           <div className="space-y-2">
             <h3 className="font-semibold text-main">Herramientas para aprovechar el tiempo</h3>

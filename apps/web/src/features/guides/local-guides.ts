@@ -16,14 +16,14 @@ export const LOCAL_GUIDES: readonly Guide[] = [
         heading: "El horario habitual y por qué conviene confirmarlo",
         paragraphs: [
           "La Biblioteca Central publica que la sala de lectura Manuel Gil, en avenida Alem 1253, abre de lunes a viernes de 7:00 a 00:00, y los sábados, domingos y feriados de 8:00 a 22:00. La presenta como abierta los 365 días del año, aunque sus propios avisos muestran algunas excepciones.",
-          "Esta app usa las 8:00 como apertura todos los días, así que entre semana el mapa puede indicar que la sala está cerrada durante la primera hora publicada por la biblioteca. Si pensás ir a las 7:00, guiate por la biblioteca y no por el cartel del mapa.",
+          "En la práctica, contá con que abre a las 8:00. Es el horario que confirma el responsable de esta app y el que sigue el mapa todos los días. Si necesitás entrar a las 7:00, preguntá antes en la biblioteca: no organices la mañana solo con el horario publicado.",
           "Los cambios se comunican en el sitio de la biblioteca, casi siempre como una imagen. Por eso es difícil encontrarlos con un buscador o leerlos con un lector de pantalla. Acá los pasamos a texto para que se puedan consultar y comparar.",
         ],
       },
       {
         heading: "Avisos de 2026, uno por uno",
         paragraphs: [
-          "La tabla reúne los avisos de 2026 que mencionan las salas de lectura. «Habitual» significa que el aviso decía que la sala mantenía su horario de siempre.",
+          "La tabla reúne los avisos de 2026 que mencionan las salas de lectura. «Habitual» significa que el aviso decía que la sala mantenía su horario de siempre. Los horarios son los que figuran en cada aviso.",
         ],
         table: {
           caption: "Funcionamiento de la sala Manuel Gil según los avisos de 2026",
@@ -95,7 +95,7 @@ export const LOCAL_GUIDES: readonly Guide[] = [
           columns: ["", "Manuel Gil", "Islas Malvinas"],
           rows: [
             ["Dirección", "Av. Alem 1253", "San Andrés 800, Campus Palihue"],
-            ["Lunes a viernes", "7:00 a 00:00", "8:00 a 22:00"],
+            ["Lunes a viernes", "7:00 a 00:00 (en la práctica, desde las 8:00)", "8:00 a 22:00"],
             ["Sábados", "8:00 a 22:00", "8:00 a 14:00"],
             ["Domingos y feriados", "8:00 a 22:00", "Cerrada"],
             ["Recesos de 2026", "Abierta de 8:00 a 22:00", "Cerrada"],
