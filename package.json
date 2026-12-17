@@ -25,7 +25,7 @@
     "eslint": "^9.17.0",
     "turbo": "^2.11.7",
     "typescript": "^5.7.2",
-    "typescript-eslint": "~8.71.1"
+    "typescript-eslint": "~8.76.0"
   },
   "pnpm": {
     "overrides": {
@@ -41,16 +41,12 @@
       "zod": "^4.6.6",
       "file-type": "^21.3.2",
       "uuid@11": "^11.1.1",
-      "glob@10": "^10.5.0",
       "source-map-js": "^1.2.2",
       "sharp": "^0.35.5",
       "typescript-eslint": "$typescript-eslint",
       "vite@7": "^7.3.8",
       "cross-spawn@7": "^7.1.1",
       "ws@8": "^8.23.0"
-    },
-    "patchedDependencies": {
-      "@opennextjs/cloudflare@1.20.11": "patches/@opennextjs__cloudflare@1.20.11.patch"
     }
   }
 }

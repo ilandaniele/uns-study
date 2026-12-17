@@ -12,6 +12,8 @@ const API_PROXY_TARGET = process.env.API_PROXY_TARGET ?? "";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Upgrades are decided by a person: keep `next dev` from writing upgrade instructions into AGENTS.md.
+  experimental: { agentUpgrade: false },
   // Cloudflare Images transformations are billed per image; the app serves its images as-is.
   images: { unoptimized: true },
   transpilePackages: ["@sala/contracts"],
