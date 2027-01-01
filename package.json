@@ -23,9 +23,9 @@
   },
   "devDependencies": {
     "eslint": "^9.17.0",
-    "turbo": "^2.11.7",
+    "turbo": "^2.11.18",
     "typescript": "^5.7.2",
-    "typescript-eslint": "~8.76.0"
+    "typescript-eslint": "~8.79.0"
   },
   "pnpm": {
     "overrides": {
